@@ -1,320 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0b1220" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d5bd6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>DashVoxel 90 — Mobile 3D Sandbox</title>
   <style>
+    /* Reset & viewport lock for mobile PWA */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
     }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0b1220;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #1d5bd6 0%, #4fa0f8 100%);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #f8fafc;
       touch-action: none;
     }
+
     #gameCanvas {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       display: block;
-      background: #4fa3f7;
       z-index: 1;
     }
 
-    /* Top HUD */
-    .top-hud {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 10px) + 8px);
-      left: calc(env(safe-area-inset-left, 10px) + 10px);
-      right: calc(env(safe-area-inset-right, 10px) + 10px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      pointer-events: none;
-      z-index: 30;
-    }
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: auto;
-      flex-shrink: 0;
-    }
-    .pill-btn {
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      background: rgba(15, 23, 42, 0.84);
-      color: #f8fafc;
-      border-radius: 999px;
-      padding: 9px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      transition: transform 0.12s ease, background 0.15s ease;
-      white-space: nowrap;
-    }
-    .pill-btn:active { transform: scale(0.95); }
-    .pill-btn.active {
-      background: rgba(37, 99, 235, 0.92);
-      border-color: #93c5fd;
-    }
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-    }
-
-    /* Collapsible Top-Left Settings Drawer */
-    .settings-drawer {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 10px) + 58px);
-      left: calc(env(safe-area-inset-left, 10px) + 10px);
-      width: min(344px, calc(100vw - 24px));
-      max-height: calc(100dvh - 168px);
-      overflow-y: auto;
-      overflow-x: hidden;
-      overscroll-behavior: contain;
-      touch-action: pan-y;
-      background: rgba(9, 16, 32, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.65);
-      z-index: 45;
-      display: none;
-      opacity: 0;
-      pointer-events: none;
-      visibility: hidden;
-      transform: translate3d(-110%, 0, 0);
-      transition: transform 0.18s ease, opacity 0.14s ease;
-    }
-    .settings-drawer:not(.open) {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-      clip-path: inset(100%) !important;
-      transform: translate3d(-110%, 0, 0) !important;
-    }
-    .settings-drawer.open {
-      display: flex;
-      flex-direction: column;
-      opacity: 1;
-      pointer-events: auto;
-      visibility: visible;
-      transform: translate3d(0, 0, 0);
-      clip-path: inset(0 0 0 0);
-    }
-    .drawer-title {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #93c5fd;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .settings-drawer:not(.open) .drawer-close {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-      width: 0 !important;
-      height: 0 !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      overflow: hidden !important;
-      clip-path: inset(100%) !important;
-    }
-    .drawer-close {
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      background: rgba(30, 41, 59, 0.95);
-      color: #f8fafc;
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .settings-drawer.open .drawer-close {
-      display: inline-flex;
-      width: 28px;
-      height: 28px;
-      clip-path: inset(0 0 0 0);
-      overflow: visible;
-      pointer-events: auto;
-      visibility: visible;
-    }
-    .perf-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 10px;
-      padding: 7px 10px;
-      margin-bottom: 12px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #bae6fd;
-      font-variant-numeric: tabular-nums;
-    }
-    .perf-sep { color: rgba(148, 163, 184, 0.65); }
-    .setting-row {
-      margin-bottom: 12px;
-      width: 100%;
-    }
-    .setting-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #e2e8f0;
-    }
-    .seg-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      width: 100%;
-    }
-    .seg-btn {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(30, 41, 59, 0.82);
-      color: #cbd5e1;
-      border-radius: 10px;
-      padding: 7px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      min-width: 0;
-    }
-    .seg-btn.active {
-      background: #2563eb;
-      border-color: #60a5fa;
-      color: #ffffff;
-    }
-    .emerg-box {
-      background: rgba(20, 83, 45, 0.34);
-      border: 1px solid rgba(74, 222, 128, 0.38);
-      border-radius: 12px;
-      padding: 9px 10px;
-      margin-bottom: 12px;
-      width: 100%;
-    }
-    .emerg-top {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      margin-top: 6px;
-    }
-    .emerg-btn {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid rgba(74, 222, 128, 0.5);
-      background: rgba(22, 101, 52, 0.82);
-      color: #ecfdf5;
-      border-radius: 9px;
-      padding: 7px 8px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .emerg-btn.active {
-      background: #16a34a;
-      color: #ffffff;
-    }
-    .emerg-sub {
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(30, 41, 59, 0.9);
-      color: #e2e8f0;
-      border-radius: 9px;
-      padding: 7px 8px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Knob-only slider */
-    .knob-slider {
-      position: relative;
-      width: 100%;
-      height: 28px;
-      padding: 0 12px;
-      display: flex;
-      align-items: center;
-      touch-action: pan-y;
-    }
-    .knob-track {
-      position: relative;
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.32);
-      overflow: hidden;
-    }
-    .knob-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #38bdf8, #3b82f6);
-      border-radius: 999px;
-      width: 50%;
-    }
-    .knob-thumb {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 22px;
-      height: 22px;
-      margin-left: -11px;
-      margin-top: -11px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid #2563eb;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-      touch-action: none;
-      cursor: grab;
-    }
-    .knob-thumb:active { cursor: grabbing; transform: scale(1.08); }
-
-    /* Crosshair */
-    .crosshair {
+    /* Center crosshair */
+    #crosshair {
       position: fixed;
       left: 50%;
       top: 50%;
@@ -322,1822 +46,2575 @@
       height: 18px;
       margin-left: -9px;
       margin-top: -9px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.94);
-      box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.55);
       pointer-events: none;
-      z-index: 20;
+      z-index: 12;
     }
 
-    /* Joystick */
-    .joystick-zone {
+    /* Damage flash overlay */
+    #damageFlash {
       position: fixed;
-      left: calc(env(safe-area-inset-left, 14px) + 18px);
-      bottom: calc(env(safe-area-inset-bottom, 14px) + 22px);
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.38);
-      border: 1.5px solid rgba(255, 255, 255, 0.26);
+      inset: 0;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0) 45%, rgba(220, 38, 38, 0.55) 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 18;
+      transition: opacity 0.12s ease-out;
+    }
+
+    /* Runtime error banner (hidden unless a real exception occurs) */
+    #errorBanner {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 148px);
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 92vw;
+      background: rgba(127, 29, 29, 0.94);
+      border: 1px solid rgba(254, 202, 202, 0.7);
+      color: #fef2f2;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 70;
+      text-align: center;
+    }
+
+    /* Top HUD Bar */
+    .hud-top {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 8px) + 8px);
+      left: calc(env(safe-area-inset-left, 8px) + 8px);
+      right: calc(env(safe-area-inset-right, 8px) + 8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       z-index: 25;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .pill-btn {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      border-radius: 999px;
+      height: 38px;
+      padding: 0 13px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn {
+      width: 38px;
+      padding: 0;
+      font-size: 15px;
+    }
+
+    .status-pill {
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      height: 38px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+      max-width: 58vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hp-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hp-track {
+      width: 64px;
+      height: 10px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width 0.16s ease, background-color 0.2s ease;
+    }
+
+    .score-text {
+      color: #facc15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .obj-text {
+      color: #7dd3fc;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Event Banner */
+    #eventBanner {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 8px) + 54px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: none;
+      z-index: 24;
+      pointer-events: none;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    #eventBanner.fun {
+      background: rgba(37, 99, 235, 0.9);
+      border: 1px solid rgba(191, 219, 254, 0.5);
+      color: #fff;
+    }
+
+    #eventBanner.survival {
+      background: rgba(185, 28, 28, 0.94);
+      border: 1px solid rgba(254, 202, 202, 0.65);
+      color: #fff;
+    }
+
+    /* Toast message */
+    #toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 172px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    /* Scrollable Settings Drawer */
+    .menu-drawer {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 10px) + 52px);
+      left: calc(env(safe-area-inset-left, 10px) + 8px);
+      width: min(312px, calc(100vw - 16px));
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(9, 16, 32, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 45;
+      touch-action: pan-y;
+    }
+
+    .menu-drawer.open {
+      display: flex;
+    }
+
+    .drawer-section-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      padding-bottom: 4px;
+    }
+
+    .drawer-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .drawer-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drawer-val {
+      color: #93c5fd;
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+    }
+
+    .drawer-select {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.95);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .drawer-row input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .drawer-btn {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .drawer-btn.active {
+      background: rgba(37, 99, 235, 0.85);
+      border-color: #93c5fd;
+    }
+
+    .drawer-btn.danger {
+      background: rgba(185, 28, 28, 0.85);
+      border-color: #fca5a5;
+    }
+
+    .drawer-btn.disabled {
+      opacity: 0.45;
+    }
+
+    .drawer-stats {
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom Touch Controls */
+    .hud-bottom {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 12px);
+      left: calc(env(safe-area-inset-left, 12px) + 12px);
+      right: calc(env(safe-area-inset-right, 12px) + 12px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* Virtual Joystick */
+    #joystickBase {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      pointer-events: auto;
       touch-action: none;
     }
-    .joystick-knob {
+
+    #joystickKnob {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 48px;
-      height: 48px;
-      margin-left: -24px;
-      margin-top: -24px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
-      border: 2px solid rgba(15, 23, 42, 0.45);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      width: 50px;
+      height: 50px;
+      margin-left: -25px;
+      margin-top: -25px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
       pointer-events: none;
     }
 
-    /* Action Pad */
-    .action-pad {
-      position: fixed;
-      right: calc(env(safe-area-inset-right, 14px) + 14px);
-      bottom: calc(env(safe-area-inset-bottom, 14px) + 16px);
+    /* Action Buttons Cluster */
+    .action-cluster {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 10px;
-      z-index: 25;
-    }
-    .action-row { display: flex; gap: 10px; }
-    .act-btn {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.34);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-      touch-action: none;
-    }
-    .act-btn:active { transform: scale(0.92); }
-    .btn-break { background: linear-gradient(145deg, #ef4444, #b91c1c); }
-    .btn-splash { background: linear-gradient(145deg, #facc15, #ca8a04); color: #0f172a; }
-    .btn-pet { background: linear-gradient(145deg, #ec4899, #be185d); }
-    .btn-jump {
-      width: 86px;
-      height: 62px;
-      border-radius: 26px;
-      background: linear-gradient(145deg, #38bdf8, #0284c7);
-      font-size: 13px;
+      pointer-events: auto;
     }
 
-    /* Compact Error Toast */
-    .toast {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 10px) + 58px);
-      right: calc(env(safe-area-inset-right, 10px) + 12px);
-      max-width: min(320px, calc(100vw - 24px));
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 14px;
-      padding: 7px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      pointer-events: none;
-      z-index: 50;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .toast.show { opacity: 1; }
-    .toast.error {
-      background: rgba(127, 29, 29, 0.94);
-      border-color: rgba(252, 165, 165, 0.6);
-      white-space: normal;
+
+    .act-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+    }
+
+    .act-btn:active {
+      transform: scale(0.92);
+    }
+
+    #btnBreak { background: linear-gradient(180deg, #ef4444, #b91c1c); }
+    #btnSplash { background: linear-gradient(180deg, #facc15, #ca8a04); color: #0f172a; }
+    #btnPet { background: linear-gradient(180deg, #ec4899, #be185d); }
+
+    #btnJump {
+      width: 112px;
+      height: 54px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.4);
+    }
+
+    #btnJump:active {
+      transform: scale(0.94);
+    }
+
+    /* Death Screen */
+    #deathOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(69, 10, 10, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 60;
+      text-align: center;
+      padding: 24px;
+    }
+
+    #deathOverlay.open {
+      display: flex;
+    }
+
+    #deathOverlay h1 {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 900;
+      color: #fecaca;
+      letter-spacing: 0.06em;
+    }
+
+    #deathCountdown {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    #btnRespawnNow {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      color: #fff;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
     }
   </style>
 </head>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
 <body>
   <canvas id="gameCanvas"></canvas>
-  <div class="crosshair" aria-hidden="true"></div>
+  <div id="crosshair"></div>
+  <div id="damageFlash"></div>
+  <div id="errorBanner"></div>
 
-  <div class="top-hud">
+  <!-- Top HUD -->
+  <div class="hud-top">
     <div class="hud-group">
-      <button id="menuBtn" class="pill-btn" type="button" aria-expanded="false" aria-controls="settingsDrawer">☰ MENU</button>
-      <button id="resetBtn" class="pill-btn icon-btn" type="button" title="Reset & Recenter">↻</button>
+      <button id="btnMenu" class="pill-btn" type="button">☰ MENU</button>
+      <button id="btnQuickRespawn" class="pill-btn icon-btn" type="button" title="Respawn at start">↺</button>
     </div>
+
+    <div class="status-pill">
+      <div class="hp-wrap" id="hpWrap">
+        <div class="hp-track"><div id="hpFill" class="hp-fill"></div></div>
+        <span id="hpText">100</span>
+      </div>
+      <span>|</span>
+      <span id="scoreText" class="score-text">Score: 0</span>
+      <span>|</span>
+      <span id="objText" class="obj-text">Break 5 blocks 0/5</span>
+    </div>
+
     <div class="hud-group">
-      <button id="skyBtn" class="pill-btn" type="button">SKY: DAY</button>
-      <button id="audioBtn" class="pill-btn icon-btn" type="button" title="Toggle Audio">♪</button>
+      <button id="btnSky" class="pill-btn" type="button">SKY: DAY</button>
+      <button id="btnAudio" class="pill-btn icon-btn" type="button" title="Toggle Audio">♪</button>
     </div>
   </div>
 
-  <aside id="settingsDrawer" class="settings-drawer" aria-label="Settings Menu">
-    <div class="drawer-title">
-      <span>Settings &amp; Graphics</span>
-      <button id="closeMenuBtn" class="drawer-close" type="button" aria-label="Close Settings">✕</button>
+  <div id="eventBanner"></div>
+  <div id="toast"></div>
+
+  <!-- Full Scrollable Settings Drawer -->
+  <aside id="menuDrawer" class="menu-drawer" aria-label="Settings Menu">
+    <div class="drawer-section-title">Mode &amp; World</div>
+
+    <div class="drawer-row">
+      <div class="drawer-row-top"><span>Game Mode</span><span id="modeBadge" class="drawer-val">SURVIVAL</span></div>
+      <select id="selGameMode" class="drawer-select">
+        <option value="survival">Survival (HP, Death &amp; Survival Events)</option>
+        <option value="creative">Creative (Invincible, Fun Events Only)</option>
+      </select>
     </div>
 
-    <div class="perf-strip" id="perfReadout">
-      <span id="fpsLabel">FPS: 60</span>
-      <span class="perf-sep">·</span>
-      <span id="scaleLabel">Scale: 0.75x</span>
-      <span class="perf-sep">·</span>
-      <span id="facesLabel">Faces: 0</span>
+    <div class="drawer-row">
+      <div class="drawer-row-top"><span>Graphics Quality</span><span id="valQuality" class="drawer-val">Medium</span></div>
+      <select id="selQuality" class="drawer-select">
+        <option value="low">Low (Fastest)</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+        <option value="ultra">Ultra</option>
+      </select>
     </div>
 
-    <div class="emerg-box">
-      <div class="setting-label" style="margin-bottom:0;">
-        <span>Emergency Optimized Mode</span>
-        <span id="emergStatus">OFF</span>
-      </div>
-      <div class="emerg-top">
-        <button id="emergToggleBtn" class="emerg-btn" type="button">Emergency Opt: OFF</button>
-        <button id="emergPresetBtn" class="emerg-sub" type="button">Lag-Safe Preset</button>
-      </div>
+    <div class="drawer-row">
+      <div class="drawer-row-top"><span>Render Distance</span><span id="valRenderDist" class="drawer-val">4 ch</span></div>
+      <input id="rngRenderDist" type="range" min="2" max="8" step="1" value="4" />
     </div>
 
-    <div class="setting-row">
-      <div class="setting-label"><span>Graphics Quality</span><span id="qualityVal">MED</span></div>
-      <div class="seg-row" id="qualityGroup">
-        <button class="seg-btn" data-q="low" type="button">LOW</button>
-        <button class="seg-btn active" data-q="med" type="button">MED</button>
-        <button class="seg-btn" data-q="high" type="button">HIGH</button>
-      </div>
+    <div class="drawer-row">
+      <div class="drawer-row-top"><span>Field of View (FOV)</span><span id="valFov" class="drawer-val">74°</span></div>
+      <input id="rngFov" type="range" min="55" max="110" step="1" value="74" />
     </div>
 
-    <div class="setting-row">
-      <div class="setting-label"><span>DPR Cap</span><span id="dprVal">AUTO</span></div>
-      <div class="seg-row" id="dprGroup">
-        <button class="seg-btn active" data-dpr="auto" type="button">AUTO</button>
-        <button class="seg-btn" data-dpr="0.75" type="button">0.75x</button>
-        <button class="seg-btn" data-dpr="0.5" type="button">0.5x</button>
-      </div>
+    <div class="drawer-row">
+      <div class="drawer-row-top"><span>Camera Sensitivity</span><span id="valSens" class="drawer-val">1.0x</span></div>
+      <input id="rngSens" type="range" min="0.3" max="2.5" step="0.1" value="1.0" />
     </div>
 
-    <div class="setting-row">
-      <div class="setting-label"><span>Arms Mode</span><span id="armsModeVal">3D</span></div>
-      <div class="seg-row" style="grid-template-columns: repeat(2, minmax(0, 1fr));" id="armsModeGroup">
-        <button class="seg-btn active" data-arms="3d" type="button">3D ARMS</button>
-        <button class="seg-btn" data-arms="2d" type="button">2D ARMS</button>
-      </div>
+    <div class="drawer-section-title">Sky &amp; Atmosphere</div>
+    <div class="drawer-grid">
+      <button id="skyDay" class="drawer-btn" type="button">DAY</button>
+      <button id="skySunset" class="drawer-btn" type="button">SUNSET</button>
+      <button id="skyNight" class="drawer-btn" type="button">NIGHT</button>
+      <button id="skyNeon" class="drawer-btn" type="button">NEON</button>
     </div>
 
-    <div class="setting-row">
-      <div class="setting-label"><span>FOV (Knob Only)</span><span id="fovVal">105°</span></div>
-      <div class="knob-slider" id="fovSlider">
-        <div class="knob-track"><div class="knob-fill" id="fovFill"></div></div>
-        <div class="knob-thumb" id="fovThumb" role="slider" aria-label="FOV"></div>
-      </div>
+    <div class="drawer-section-title">Audio &amp; Toggles</div>
+    <div class="drawer-grid">
+      <button id="toggleSfx" class="drawer-btn active" type="button">SFX: ON</button>
+      <button id="toggleMusic" class="drawer-btn active" type="button">MUSIC: ON</button>
+      <button id="toggleAiTags" class="drawer-btn active" type="button">AI TAGS: ON</button>
+      <button id="toggleAutoEvents" class="drawer-btn active" type="button">AUTO EVENTS: ON</button>
     </div>
 
-    <div class="setting-row">
-      <div class="setting-label"><span>Render Distance</span><span id="distVal">8 ch</span></div>
-      <div class="knob-slider" id="distSlider">
-        <div class="knob-track"><div class="knob-fill" id="distFill"></div></div>
-        <div class="knob-thumb" id="distThumb" role="slider" aria-label="Render Distance"></div>
-      </div>
+    <div class="drawer-section-title">Events &amp; Actions</div>
+    <div class="drawer-grid">
+      <button id="btnTriggerFun" class="drawer-btn" type="button">FUN EVENT</button>
+      <button id="btnTriggerSurvival" class="drawer-btn danger" type="button">SURVIVAL EVENT</button>
     </div>
+    <button id="btnRespawnMenu" class="drawer-btn" type="button">RESPAWN AT START</button>
 
-    <div class="setting-row" style="margin-bottom:0;">
-      <div class="setting-label"><span>Look Sensitivity</span><span id="sensVal">1.00</span></div>
-      <div class="knob-slider" id="sensSlider">
-        <div class="knob-track"><div class="knob-fill" id="sensFill"></div></div>
-        <div class="knob-thumb" id="sensThumb" role="slider" aria-label="Look Sensitivity"></div>
-      </div>
+    <div class="drawer-stats">
+      <span id="statFps">FPS: --</span>
+      <span id="statFaces">Faces: 0</span>
     </div>
   </aside>
 
-  <div id="toast" class="toast">Ready</div>
+  <!-- Bottom Controls -->
+  <div class="hud-bottom">
+    <div id="joystickBase">
+      <div id="joystickKnob"></div>
+    </div>
 
-  <div id="joystickZone" class="joystick-zone">
-    <div id="joystickKnob" class="joystick-knob"></div>
+    <div class="action-cluster">
+      <div class="action-row">
+        <button id="btnBreak" class="act-btn" type="button">BREAK</button>
+        <button id="btnSplash" class="act-btn" type="button">SPLASH</button>
+        <button id="btnPet" class="act-btn" type="button">PET</button>
+      </div>
+      <button id="btnJump" type="button">JUMP</button>
+    </div>
   </div>
 
-  <div class="action-pad">
-    <div class="action-row">
-      <button id="breakBtn" class="act-btn btn-break" type="button">BREAK</button>
-      <button id="splashBtn" class="act-btn btn-splash" type="button">SPLASH</button>
-      <button id="petBtn" class="act-btn btn-pet" type="button">PET</button>
-    </div>
-    <button id="jumpBtn" class="act-btn btn-jump" type="button">JUMP</button>
+  <!-- Death Overlay -->
+  <div id="deathOverlay">
+    <h1>YOU DIED</h1>
+    <div id="deathCountdown">Respawning at start in 3s...</div>
+    <button id="btnRespawnNow" type="button">RESPAWN NOW</button>
   </div>
 
   <script>
-    'use strict';
+    (function () {
+      'use strict';
 
-    // =========================================================================
-    // 1. Constants, Block Materials & Synchronous 16x16 Cached Tile Textures
-    // =========================================================================
-    const CONFIG = {
-      CHUNK_SIZE: 12,
-      WORLD_HEIGHT: 28,
-      SEA_LEVEL: 7,
-      NEAR_PLANE: 0.18,
-      EYE_HEIGHT: 1.62,
-      PLAYER_RADIUS: 0.34,
-      PLAYER_HEIGHT: 1.76,
-      GRAVITY: 26,
-      JUMP_SPEED: 9.8,
-      MOVE_SPEED: 6.7,
-      COYOTE_TIME: 0.14,
-      JUMP_BUFFER: 0.14,
-      FIXED_DT: 1 / 60,
-      MOB_AI_DT: 1 / 25,
-      DETAIL_CHUNK_RADIUS: 6,
-      MIN_FACE_AREA_PX: 2.0,
-      CHUNK_SPAWN_DUR: 0.24
-    };
+      // =========================================================================
+      // 0. Inline PWA Manifest & Service Worker (dashvoxel-v6)
+      // =========================================================================
+      function registerPwaAssets() {
+        try {
+          const manifest = {
+            name: 'DashVoxel 90',
+            short_name: 'DashVoxel 90',
+            start_url: '/DashVoxel/',
+            scope: '/DashVoxel/',
+            display: 'standalone',
+            background_color: '#1d5bd6',
+            theme_color: '#1d5bd6',
+            icons: []
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (_) {}
 
-    const QUALITY_PRESETS = {
-      low:  { scaleCap: 0.65, maxFaces: 2400, fogMul: 1.18, texDist: 7,  mobCap: 6,  label: 'LOW'  },
-      med:  { scaleCap: 0.78, maxFaces: 3800, fogMul: 1.08, texDist: 12, mobCap: 10, label: 'MED'  },
-      high: { scaleCap: 0.90, maxFaces: 5200, fogMul: 0.98, texDist: 16, mobCap: 12, label: 'HIGH' },
-      bal:  { scaleCap: 0.70, maxFaces: 2200, fogMul: 1.18, texDist: 9,  mobCap: 6,  label: 'BAL'  }
-    };
-
-    const BLOCK = {
-      AIR: 0, BEDROCK: 1, STONE: 2, DIRT: 3, GRASS: 4, SAND: 5, SNOW: 6,
-      WOOD: 7, LEAVES: 8, SCARY_WOOD: 9, NEON: 10, PORTAL: 11, WATER: 12, GLOW_ORE: 13
-    };
-
-    const MAT_COUNT = 14;
-    const MAT_RGB = [
-      null,
-      [38, 42, 52],     // 1 bedrock
-      [136, 142, 154],  // 2 stone
-      [132, 86, 54],    // 3 dirt
-      [86, 194, 78],    // 4 grass
-      [228, 208, 150],  // 5 sand
-      [238, 246, 254],  // 6 snow
-      [124, 82, 48],    // 7 wood
-      [56, 156, 66],    // 8 leaves
-      [74, 52, 92],     // 9 scary_wood
-      [104, 255, 152],  // 10 neon
-      [198, 88, 255],   // 11 portal
-      [44, 148, 228],   // 12 water
-      [102, 246, 255]   // 13 glow_ore
-    ];
-
-    const DIR_SHADE = [1.12, 0.58, 1.02, 0.96, 0.90, 0.86];
-    const FACE_NORMALS = [
-      [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0]
-    ];
-
-    function isFluid(id) { return id === BLOCK.WATER; }
-    function isSolid(id) { return id !== BLOCK.AIR && id !== BLOCK.WATER; }
-    function isEmissive(id) { return id === BLOCK.NEON || id === BLOCK.PORTAL || id === BLOCK.GLOW_ORE; }
-
-    function hash2D(x, z, seed = 90210) {
-      let h = Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(seed | 0, 1442695041);
-      h = (h ^ (h >>> 13)) | 0;
-      h = Math.imul(h, 1274126177);
-      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
-    }
-
-    function hash3D(x, y, z, seed = 90210) {
-      let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 2246822519) + Math.imul(z | 0, 668265263) + Math.imul(seed | 0, 3266489917);
-      h = (h ^ (h >>> 13)) | 0;
-      h = Math.imul(h, 1274126177);
-      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
-    }
-
-    function valueNoise2D(x, z) {
-      const ix = Math.floor(x), iz = Math.floor(z);
-      const fx = x - ix, fz = z - iz;
-      const ux = fx * fx * (3 - 2 * fx);
-      const uz = fz * fz * (3 - 2 * fz);
-      const a = hash2D(ix, iz);
-      const b = hash2D(ix + 1, iz);
-      const c = hash2D(ix, iz + 1);
-      const d = hash2D(ix + 1, iz + 1);
-      return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uz;
-    }
-
-    function fbm2D(x, z, octaves = 3) {
-      let sum = 0, amp = 0.5, freq = 1, norm = 0;
-      for (let i = 0; i < octaves; i++) {
-        sum += valueNoise2D(x * freq, z * freq) * amp;
-        norm += amp;
-        amp *= 0.5;
-        freq *= 2.05;
-      }
-      return sum / norm;
-    }
-
-    const tileCache = new Array(MAT_COUNT * 6);
-    function initTileTextures() {
-      for (let blockId = 1; blockId < MAT_COUNT; blockId++) {
-        const base = MAT_RGB[blockId];
-        for (let face = 0; face < 6; face++) {
-          const idx = blockId * 6 + face;
-          if (tileCache[idx]) continue;
-          const c = document.createElement('canvas');
-          c.width = 16;
-          c.height = 16;
-          const g = c.getContext('2d');
-          const shade = DIR_SHADE[face] || 1;
-          g.fillStyle = `rgb(${Math.min(255, Math.round(base[0] * shade))},${Math.min(255, Math.round(base[1] * shade))},${Math.min(255, Math.round(base[2] * shade))})`;
-          g.fillRect(0, 0, 16, 16);
-
-          for (let py = 0; py < 16; py++) {
-            for (let px = 0; px < 16; px++) {
-              const h = hash3D(px, py + face * 17, blockId * 19, 512);
-              let delta = (h - 0.5) * 20;
-              if (blockId === BLOCK.GRASS && face > 0 && py < 3) {
-                const s = py === 0 ? 1.0 : (py === 1 ? 0.92 : (h > 0.45 ? 0.88 : 0.65));
-                g.fillStyle = `rgb(${Math.round(86 * s)},${Math.round(194 * s)},${Math.round(78 * s)})`;
-                g.fillRect(px, py, 1, 1);
-                continue;
-              }
-              if (blockId === BLOCK.NEON && (px <= 1 || py <= 1 || px >= 14 || py >= 14)) delta += 48;
-              if (blockId === BLOCK.GLOW_ORE && h > 0.72) delta += 52;
-              const r = Math.min(255, Math.max(0, Math.round(base[0] * shade + delta)));
-              const gr = Math.min(255, Math.max(0, Math.round(base[1] * shade + delta)));
-              const b = Math.min(255, Math.max(0, Math.round(base[2] * shade + delta)));
-              g.fillStyle = `rgb(${r},${gr},${b})`;
-              g.fillRect(px, py, 1, 1);
-            }
-          }
-          g.fillStyle = 'rgba(255,255,255,0.14)';
-          g.fillRect(0, 0, 16, 1);
-          g.fillRect(0, 0, 1, 16);
-          g.fillStyle = 'rgba(0,0,0,0.16)';
-          g.fillRect(0, 15, 16, 1);
-          g.fillRect(15, 0, 1, 16);
-          tileCache[idx] = c;
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          try {
+            const swCode = `
+              const CACHE_NAME = 'dashvoxel-v6';
+              self.addEventListener('install', (e) => {
+                e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
+                self.skipWaiting();
+              });
+              self.addEventListener('activate', (e) => {
+                e.waitUntil(
+                  caches.keys().then((keys) =>
+                    Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                  )
+                );
+                self.clients.claim();
+              });
+              self.addEventListener('fetch', (e) => {
+                if (e.request.method !== 'GET') return;
+                e.respondWith(
+                  caches.match(e.request).then((cached) => cached || fetch(e.request).catch(() => cached))
+                );
+              });
+            `;
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
+          } catch (_) {}
         }
       }
-    }
+      registerPwaAssets();
 
-    // =========================================================================
-    // 2. Settings, Toast & Audio
-    // =========================================================================
-    const settings = {
-      quality: 'med',
-      dprMode: 'auto',
-      armsMode: '3d',
-      fovDeg: 105,
-      renderChunks: 8,
-      sensitivity: 1.0,
-      skyMode: 'day',
-      audioOn: false,
-      dynScale: 0.75,
-      emergencyOpt: false,
-      emergencySnapshot: null
-    };
+      // =========================================================================
+      // 1. Constants, Classic Palette & Settings Persistence
+      // =========================================================================
+      const STORAGE_KEY = 'dashvoxel90_settings_v6';
+      const CHUNK_SIZE = 12;
+      const WORLD_MAX_Y = 24;
+      const SEA_LEVEL = 5;
+      const SPAWN_POS = { x: 0.5, y: 12.0, z: 0.5 };
 
-    const SKY_MODES = ['day', 'sunset', 'night', 'scary'];
-    const toastEl = document.getElementById('toast');
-    let toastTimer = null;
-    function showToast(msg, isError = false) {
-      toastEl.textContent = msg;
-      toastEl.classList.toggle('error', isError);
-      toastEl.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), isError ? 3400 : 1500);
-    }
+      const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, WOOD = 4, LEAVES = 5, WATER = 6, BEDROCK = 7, SNOW = 8;
 
-    let audioCtx = null;
-    function playTone(freq, dur = 0.08, type = 'triangle', gainVal = 0.05) {
-      if (!settings.audioOn) return;
+      const BLOCK_RGB = {
+        [GRASS]:   [72, 198, 76],
+        [DIRT]:    [142, 90, 48],
+        [STONE]:   [128, 134, 146],
+        [WOOD]:    [116, 68, 32],
+        [LEAVES]:  [54, 164, 58],
+        [WATER]:   [42, 140, 240],
+        [BEDROCK]: [42, 46, 56],
+        [SNOW]:    [240, 244, 248]
+      };
+
+      const BLOCK_EDGE = {
+        [GRASS]:   'rgba(34, 108, 38, 0.34)',
+        [DIRT]:    'rgba(82, 48, 22, 0.32)',
+        [STONE]:   'rgba(65, 70, 82, 0.32)',
+        [WOOD]:    'rgba(62, 34, 14, 0.38)',
+        [LEAVES]:  'rgba(26, 98, 30, 0.36)',
+        [WATER]:   'rgba(22, 96, 190, 0.25)',
+        [BEDROCK]: 'rgba(15, 18, 24, 0.5)',
+        [SNOW]:    'rgba(180, 195, 210, 0.35)'
+      };
+
+      const SKY_PRESETS = {
+        DAY:    { top: '#1d5bd6', bot: '#4fa0f8', sun: '#f8fafc' },
+        SUNSET: { top: '#7c2d12', bot: '#fb923c', sun: '#fef08a' },
+        NIGHT:  { top: '#050816', bot: '#1e293b', sun: '#e2e8f0' },
+        NEON:   { top: '#3b0764', bot: '#ec4899', sun: '#67e8f9' }
+      };
+
+      const QUALITY_SCALE = {
+        low: 0.42,
+        medium: 0.56,
+        high: 0.72,
+        ultra: 0.85
+      };
+
+      const QUALITY_QUEUE_CAP = {
+        low: 1400,
+        medium: 2200,
+        high: 3300,
+        ultra: 4800
+      };
+
+      const defaultSettings = {
+        gameMode: 'survival',
+        quality: 'medium',
+        renderDist: 4,
+        fov: 74,
+        sensitivity: 1.0,
+        sky: 'DAY',
+        sfx: true,
+        music: true,
+        aiTags: true,
+        autoEvents: true,
+        horrorSwarmActive: false
+      };
+
+      let settings = Object.assign({}, defaultSettings);
       try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          settings = Object.assign({}, defaultSettings, saved);
+        }
+      } catch (e) {}
+      settings.horrorSwarmActive = false;
+
+      function saveSettings() {
+        try {
+          const toSave = Object.assign({}, settings, { horrorSwarmActive: false });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 2. DOM References, Error Reporting & Web Audio SFX
+      // =========================================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const damageFlash = document.getElementById('damageFlash');
+      const errorBanner = document.getElementById('errorBanner');
+      const eventBanner = document.getElementById('eventBanner');
+      const toastEl = document.getElementById('toast');
+      const menuDrawer = document.getElementById('menuDrawer');
+      const deathOverlay = document.getElementById('deathOverlay');
+      const deathCountdown = document.getElementById('deathCountdown');
+
+      const hpWrap = document.getElementById('hpWrap');
+      const hpFill = document.getElementById('hpFill');
+      const hpText = document.getElementById('hpText');
+      const scoreText = document.getElementById('scoreText');
+      const objText = document.getElementById('objText');
+      const btnSky = document.getElementById('btnSky');
+      const btnAudio = document.getElementById('btnAudio');
+
+      function reportFatalError(err) {
+        const msg = 'Runtime error: ' + (err && err.message ? err.message : String(err));
+        errorBanner.textContent = msg;
+        errorBanner.style.display = 'block';
+        try {
+          if (ctx && canvas.width > 0 && canvas.height > 0) {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#fca5a5';
+            ctx.font = '700 14px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(msg.slice(0, 96), canvas.width * 0.5, canvas.height * 0.5);
+          }
+        } catch (_) {}
+      }
+
+      window.addEventListener('error', (ev) => {
+        reportFatalError(ev.error || ev.message || 'Unknown error');
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        reportFatalError(ev.reason || 'Unhandled promise rejection');
+      });
+
+      let audioCtx = null;
+      let musicTimer = null;
+
+      function ensureAudio() {
+        if (!settings.sfx && !settings.music) return null;
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          audioCtx = new AC();
+          if (AC) audioCtx = new AC();
         }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
-      } catch (_) {}
-    }
-
-    // =========================================================================
-    // 3. Camera Math & Controls State
-    // =========================================================================
-    function normalizeYaw(yaw) {
-      const twoPi = Math.PI * 2;
-      let a = (yaw + Math.PI) % twoPi;
-      if (a < 0) a += twoPi;
-      return a - Math.PI;
-    }
-
-    function clampPitch(pitch) {
-      if (!Number.isFinite(pitch)) return -0.1;
-      return Math.max(-1.42, Math.min(1.42, pitch));
-    }
-
-    function isFiniteQuad(pts, count) {
-      for (let i = 0; i < count * 3; i++) {
-        if (!Number.isFinite(pts[i])) return false;
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
       }
-      return true;
-    }
 
-    const player = {
-      x: 0.5, y: 10.0, z: 0.5,
-      vx: 0, vy: 0, vz: 0,
-      yaw: 0, pitch: -0.12,
-      grounded: false, coyoteTimer: 0, jumpBufferTimer: 0,
-      squash: 0, armSwing: 0, armRecoil: 0, armLagYaw: 0, armLagPitch: 0,
-      inWater: false
-    };
-
-    const entities = [];
-    const splashes = [];
-    const droplets = [];
-    let worldClock = 0;
-
-    // =========================================================================
-    // 4. World, Caves, 2-Tier Detail + Horizon LOD Meshing
-    // =========================================================================
-    const chunks = new Map();
-    const edits = new Map();
-
-    function biomeAt(x, z) {
-      const m = fbm2D(x * 0.018 + 41.3, z * 0.018 - 19.7, 2);
-      const r = fbm2D(x * 0.032 - 80.1, z * 0.032 + 52.4, 2);
-      if (m > 0.74) return 'scary';
-      if (m < 0.20) return 'neon';
-      if (r > 0.68) return 'highlands';
-      return 'meadow';
-    }
-
-    function terrainHeight(x, z) {
-      const biome = biomeAt(x, z);
-      const smooth = fbm2D(x * 0.036, z * 0.036, 3);
-      const detail = valueNoise2D(x * 0.11 + 12, z * 0.11 - 9) * 0.16;
-      let h = 6 + (smooth * 0.85 + detail) * 11;
-      if (biome === 'highlands') h += 4.2;
-      if (biome === 'neon') h = 7 + Math.floor(smooth * 4);
-      const blend = Math.min(1, Math.hypot(x, z) / 12);
-      h = 8 * (1 - blend) + h * blend;
-      return Math.max(4, Math.min(CONFIG.WORLD_HEIGHT - 7, Math.round(h)));
-    }
-
-    function isCaveCarved(x, y, z, surfY) {
-      if (y <= 1 || y >= surfY - 4) return false;
-      const worm = valueNoise2D(x * 0.08 + y * 0.10, z * 0.08 - y * 0.07);
-      return Math.abs(worm - 0.51) < 0.032;
-    }
-
-    const bakePos = [];
-    const bakeMeta = [];
-    const bakeCenter = [];
-
-    function pushBakedFace(face, id, aoByte, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3) {
-      bakePos.push(x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3);
-      bakeMeta.push(id, face, aoByte);
-      bakeCenter.push((x0 + x2) * 0.5, (y0 + y2) * 0.5, (z0 + z2) * 0.5);
-    }
-
-    function calcFaceAO(wx, wy, wz, face) {
-      let occ = 0;
-      if (face === 0 || face === 1) {
-        const y = wy + (face === 0 ? 1 : -1);
-        if (isSolid(getBlock(wx + 1, y, wz))) occ++;
-        if (isSolid(getBlock(wx - 1, y, wz))) occ++;
-        if (isSolid(getBlock(wx, y, wz + 1))) occ++;
-        if (isSolid(getBlock(wx, y, wz - 1))) occ++;
-      } else {
-        if (isSolid(getBlock(wx, wy + 1, wz))) occ++;
-        if (isSolid(getBlock(wx, wy - 1, wz))) occ++;
+      function playSfx(freq, dur, type, vol) {
+        if (!settings.sfx) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type || 'square';
+          osc.frequency.setValueAtTime(freq, ac.currentTime);
+          gain.gain.setValueAtTime(vol || 0.05, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + dur);
+        } catch (e) {}
       }
-      return Math.round((1.0 - occ * 0.065) * 255);
-    }
 
-    function rebuildChunkDetailFaces(chunk) {
-      if (!chunk || !chunk.data) return;
-      const size = CONFIG.CHUNK_SIZE, hMax = CONFIG.WORLD_HEIGHT;
-      const ox = chunk.cx * size, oz = chunk.cz * size;
-      bakePos.length = 0; bakeMeta.length = 0; bakeCenter.length = 0;
+      function startMusicLoop() {
+        if (musicTimer) clearInterval(musicTimer);
+        const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
+        let idx = 0;
+        musicTimer = setInterval(() => {
+          if (!settings.music || !audioCtx || audioCtx.state !== 'running') return;
+          playSfx(notes[idx % notes.length], 0.22, 'sine', 0.015);
+          idx++;
+        }, 720);
+      }
 
-      for (let y = 0; y < hMax; y++) {
-        for (let lz = 0; lz < size; lz++) {
-          const wz = oz + lz;
-          for (let lx = 0; lx < size; lx++) {
-            const wx = ox + lx;
-            const id = chunk.data[(y * size + lz) * size + lx];
-            if (id === BLOCK.AIR) continue;
+      // =========================================================================
+      // 3. Toast, Objectives, Events & Health/Death State
+      // =========================================================================
+      let toastTimeout = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.opacity = '1';
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.style.opacity = '0';
+        }, 1800);
+      }
 
-            const x0 = wx, x1 = wx + 1, y0 = y, y1 = y + 1, z0 = wz, z1 = wz + 1;
-            const isWater = id === BLOCK.WATER;
+      const player = {
+        x: SPAWN_POS.x,
+        y: SPAWN_POS.y,
+        z: SPAWN_POS.z,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        yaw: 0,
+        pitch: 0.08,
+        onGround: true,
+        coyoteTimer: 0,
+        jumpBufferTimer: 0,
+        hp: 100,
+        maxHp: 100,
+        iFrames: 0,
+        dead: false,
+        respawnTimer: 0,
+        score: 0,
+        walkPhase: 0,
+        middleSwing: 0,
+        middleSplash: 0,
+        middlePet: 0
+      };
 
-            const nTop = getBlock(wx, y + 1, wz);
-            if (nTop === BLOCK.AIR || (!isWater && nTop === BLOCK.WATER)) {
-              pushBakedFace(0, id, calcFaceAO(wx, y, wz, 0), x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
-            }
-            if (!isWater) {
-              const nBot = getBlock(wx, y - 1, wz);
-              if (nBot === BLOCK.AIR || nBot === BLOCK.WATER) {
-                pushBakedFace(1, id, calcFaceAO(wx, y, wz, 1), x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
-              }
-              const nFront = getBlock(wx, y, wz + 1);
-              if (nFront === BLOCK.AIR || nFront === BLOCK.WATER) {
-                pushBakedFace(2, id, calcFaceAO(wx, y, wz, 2), x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
-              }
-              const nBack = getBlock(wx, y, wz - 1);
-              if (nBack === BLOCK.AIR || nBack === BLOCK.WATER) {
-                pushBakedFace(3, id, calcFaceAO(wx, y, wz, 3), x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
-              }
-              const nRight = getBlock(wx + 1, y, wz);
-              if (nRight === BLOCK.AIR || nRight === BLOCK.WATER) {
-                pushBakedFace(4, id, calcFaceAO(wx, y, wz, 4), x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
-              }
-              const nLeft = getBlock(wx - 1, y, wz);
-              if (nLeft === BLOCK.AIR || nLeft === BLOCK.WATER) {
-                pushBakedFace(5, id, calcFaceAO(wx, y, wz, 5), x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
-              }
-            }
+      const pettedForObjective = new Set();
+      let objective = { type: 'break', target: 5, progress: 0, label: 'Break 5 blocks' };
+
+      const FUN_EVENTS = ['Disco Fever', 'Low Gravity Jump', 'Speed Boost', 'Block Rain', 'AI Party'];
+      const SURVIVAL_EVENTS = ['Meteor Strike', 'Horror Swarm', 'Acid Rain'];
+
+      let activeEvent = null;
+      let eventTimer = 0;
+      let autoEventCooldown = 28;
+      let hazardTick = 0;
+
+      const entities = [];
+      let nextEntityId = 1;
+
+      function isSurvivalMode() {
+        return settings.gameMode === 'survival';
+      }
+
+      function isHorrorSwarmEventActive() {
+        return Boolean(
+          settings.horrorSwarmActive ||
+          (activeEvent && activeEvent.type === 'horror_swarm' && eventTimer > 0)
+        );
+      }
+
+      function clearHorrorMobs() {
+        for (let i = entities.length - 1; i >= 0; i--) {
+          if (entities[i].kind === 'horror') {
+            entities.splice(i, 1);
           }
         }
       }
 
-      // Solid bedrock / subfloor cap at y = 1 and boundary skirts down to y = -4
-      pushBakedFace(0, BLOCK.BEDROCK, 175, ox, 1, oz, ox, 1, oz + size, ox + size, 1, oz + size, ox + size, 1, oz);
-      pushBakedFace(1, BLOCK.BEDROCK, 140, ox, -4, oz + size, ox, -4, oz, ox + size, -4, oz, ox + size, -4, oz + size);
-      for (let i = 0; i < size; i += 2) {
-        const wx = ox + i, wz = oz + i;
-        const nNorth = chunks.get(`${chunk.cx},${chunk.cz - 1}`);
-        const hNorth = nNorth && nNorth.data ? Math.max(1, terrainHeight(wx, oz - 1)) : CONFIG.WORLD_HEIGHT;
-        pushBakedFace(3, BLOCK.STONE, 192, wx + 2, hNorth, oz, wx + 2, -4, oz, wx, -4, oz, wx, hNorth, oz);
-        const nSouth = chunks.get(`${chunk.cx},${chunk.cz + 1}`);
-        const hSouth = nSouth && nSouth.data ? Math.max(1, terrainHeight(wx, oz + size)) : CONFIG.WORLD_HEIGHT;
-        pushBakedFace(2, BLOCK.STONE, 192, wx, hSouth, oz + size, wx, -4, oz + size, wx + 2, -4, oz + size, wx + 2, hSouth, oz + size);
-        const nWest = chunks.get(`${chunk.cx - 1},${chunk.cz}`);
-        const hWest = nWest && nWest.data ? Math.max(1, terrainHeight(ox - 1, wz)) : CONFIG.WORLD_HEIGHT;
-        pushBakedFace(5, BLOCK.STONE, 192, ox, hWest, wz, ox, -4, wz, ox, -4, wz + 2, ox, hWest, wz + 2);
-        const nEast = chunks.get(`${chunk.cx + 1},${chunk.cz}`);
-        const hEast = nEast && nEast.data ? Math.max(1, terrainHeight(ox + size, wz)) : CONFIG.WORLD_HEIGHT;
-        pushBakedFace(4, BLOCK.STONE, 192, ox + size, hEast, wz + 2, ox + size, -4, wz + 2, ox + size, -4, wz, ox + size, hEast, wz);
-      }
-
-      chunk.faceCount = (bakeMeta.length / 3) | 0;
-      chunk.pos = new Float32Array(bakePos);
-      chunk.meta = new Uint8Array(bakeMeta);
-      chunk.center = new Float32Array(bakeCenter);
-      chunk.detailDirty = false;
-    }
-
-    function rebuildChunkLodFaces(chunk) {
-      if (!chunk) return;
-      const size = CONFIG.CHUNK_SIZE;
-      const ox = chunk.cx * size, oz = chunk.cz * size;
-      const step = 2;
-      bakePos.length = 0; bakeMeta.length = 0; bakeCenter.length = 0;
-
-      for (let lz = 0; lz < size; lz += step) {
-        const wz = oz + lz;
-        for (let lx = 0; lx < size; lx += step) {
-          const wx = ox + lx;
-          const h = terrainHeight(wx, wz);
-          const biome = biomeAt(wx, wz);
-          const topId = h < CONFIG.SEA_LEVEL ? BLOCK.WATER :
-            (biome === 'highlands' && h > 15 ? BLOCK.SNOW :
-             biome === 'scary' ? BLOCK.SCARY_WOOD :
-             biome === 'neon' ? BLOCK.NEON : BLOCK.GRASS);
-          const topY = Math.max(h, CONFIG.SEA_LEVEL);
-
-          pushBakedFace(0, topId, 240, wx, topY + 1, wz, wx, topY + 1, wz + step, wx + step, topY + 1, wz + step, wx + step, topY + 1, wz);
-          const dirtDepth = Math.max(0, topY - 3);
-          const skirtMat = h < CONFIG.SEA_LEVEL ? BLOCK.SAND : BLOCK.DIRT;
-          const stoneMat = BLOCK.STONE;
-
-          pushBakedFace(0, BLOCK.BEDROCK, 175, wx, 1, wz, wx, 1, wz + step, wx + step, 1, wz + step, wx + step, 1, wz);
-          pushBakedFace(1, BLOCK.BEDROCK, 140, wx, -4, wz + step, wx, -4, wz, wx + step, -4, wz, wx + step, -4, wz + step);
-
-          if (lz === 0) {
-            const nh = Math.max(terrainHeight(wx, wz - step), CONFIG.SEA_LEVEL);
-            const floorY = Math.min(nh, dirtDepth);
-            if (topY + 1 > dirtDepth) pushBakedFace(3, skirtMat, 218, wx + step, topY + 1, wz, wx + step, dirtDepth, wz, wx, dirtDepth, wz, wx, topY + 1, wz);
-            if (dirtDepth > 0) pushBakedFace(3, stoneMat, 196, wx + step, Math.max(dirtDepth, floorY), wz, wx + step, -4, wz, wx, -4, wz, wx, Math.max(dirtDepth, floorY), wz);
-          }
-          if (lz + step >= size) {
-            const nh = Math.max(terrainHeight(wx, wz + step), CONFIG.SEA_LEVEL);
-            const floorY = Math.min(nh, dirtDepth);
-            if (topY + 1 > dirtDepth) pushBakedFace(2, skirtMat, 222, wx, topY + 1, wz + step, wx, dirtDepth, wz + step, wx + step, dirtDepth, wz + step, wx + step, topY + 1, wz + step);
-            if (dirtDepth > 0) pushBakedFace(2, stoneMat, 198, wx, Math.max(dirtDepth, floorY), wz + step, wx, -4, wz + step, wx + step, -4, wz + step, wx + step, Math.max(dirtDepth, floorY), wz + step);
-          }
-          if (lx === 0) {
-            const nh = Math.max(terrainHeight(wx - step, wz), CONFIG.SEA_LEVEL);
-            const floorY = Math.min(nh, dirtDepth);
-            if (topY + 1 > dirtDepth) pushBakedFace(5, skirtMat, 216, wx, topY + 1, wz, wx, dirtDepth, wz, wx, dirtDepth, wz + step, wx, topY + 1, wz + step);
-            if (dirtDepth > 0) pushBakedFace(5, stoneMat, 194, wx, Math.max(dirtDepth, floorY), wz, wx, -4, wz, wx, -4, wz + step, wx, Math.max(dirtDepth, floorY), wz + step);
-          }
-          if (lx + step >= size) {
-            const nh = Math.max(terrainHeight(wx + step, wz), CONFIG.SEA_LEVEL);
-            const floorY = Math.min(nh, dirtDepth);
-            if (topY + 1 > dirtDepth) pushBakedFace(4, skirtMat, 216, wx + step, topY + 1, wz + step, wx + step, dirtDepth, wz + step, wx + step, dirtDepth, wz, wx + step, topY + 1, wz);
-            if (dirtDepth > 0) pushBakedFace(4, stoneMat, 194, wx + step, Math.max(dirtDepth, floorY), wz + step, wx + step, -4, wz + step, wx + step, -4, wz, wx + step, Math.max(dirtDepth, floorY), wz);
-          }
+      function endActiveEvent(completedSurvival) {
+        const wasHorrorSwarm = activeEvent && activeEvent.type === 'horror_swarm';
+        if (completedSurvival && activeEvent && activeEvent.kind === 'survival' && isSurvivalMode()) {
+          advanceObjective('survive', 1);
+        }
+        activeEvent = null;
+        eventTimer = 0;
+        settings.horrorSwarmActive = false;
+        eventBanner.style.display = 'none';
+        if (wasHorrorSwarm) {
+          clearHorrorMobs();
         }
       }
 
-      chunk.lodFaceCount = (bakeMeta.length / 3) | 0;
-      chunk.lodPos = new Float32Array(bakePos);
-      chunk.lodMeta = new Uint8Array(bakeMeta);
-      chunk.lodCenter = new Float32Array(bakeCenter);
-      chunk.lodDirty = false;
-    }
-
-    function ensureChunkData(cx, cz) {
-      const key = `${cx},${cz}`;
-      if (chunks.has(key)) {
-        const existing = chunks.get(key);
-        if (existing.data) return existing;
+      function pickNextObjective() {
+        pettedForObjective.clear();
+        const pool = isSurvivalMode()
+          ? ['break', 'pet', 'splash', 'survive']
+          : ['break', 'pet', 'splash'];
+        const type = pool[Math.floor(Math.random() * pool.length)];
+        if (type === 'break') objective = { type, target: 5, progress: 0, label: 'Break 5 blocks' };
+        else if (type === 'pet') objective = { type, target: 3, progress: 0, label: 'Pet 3 unique mobs' };
+        else if (type === 'splash') objective = { type, target: 4, progress: 0, label: 'Splash 4 times' };
+        else objective = { type, target: 1, progress: 0, label: 'Survive an event' };
+        updateHud();
       }
 
-      const size = CONFIG.CHUNK_SIZE, hMax = CONFIG.WORLD_HEIGHT;
-      const data = new Uint8Array(size * size * hMax);
-      const ox = cx * size, oz = cz * size;
+      function advanceObjective(type, amount) {
+        if (objective.type !== type) return;
+        objective.progress = Math.min(objective.target, objective.progress + amount);
+        if (objective.progress >= objective.target) {
+          player.score += 25;
+          showToast('Objective complete! +25 Score');
+          pickNextObjective();
+        } else {
+          updateHud();
+        }
+      }
 
-      for (let lz = 0; lz < size; lz++) {
-        const wz = oz + lz;
-        for (let lx = 0; lx < size; lx++) {
-          const wx = ox + lx;
-          const surfY = terrainHeight(wx, wz);
-          const biome = biomeAt(wx, wz);
+      function hasOverheadShelter(px, py, pz) {
+        const bx = Math.floor(px);
+        const bz = Math.floor(pz);
+        const startY = Math.floor(py + 1.8);
+        for (let y = startY; y <= Math.min(WORLD_MAX_Y, startY + 7); y++) {
+          const id = getBlock(bx, y, bz);
+          if (id !== AIR && id !== WATER) return true;
+        }
+        return false;
+      }
 
-          for (let y = 0; y < hMax; y++) {
-            const idx = (y * size + lz) * size + lx;
-            if (y === 0) { data[idx] = BLOCK.BEDROCK; continue; }
-            if (y <= surfY) {
-              if (isCaveCarved(wx, y, wz, surfY)) {
-                data[idx] = BLOCK.AIR;
-                continue;
-              }
-              if (y === surfY) {
-                if (surfY < CONFIG.SEA_LEVEL) data[idx] = BLOCK.SAND;
-                else if (biome === 'highlands' && surfY > 15) data[idx] = BLOCK.SNOW;
-                else if (biome === 'scary') data[idx] = BLOCK.SCARY_WOOD;
-                else if (biome === 'neon' && hash2D(wx, wz, 55) > 0.85) data[idx] = BLOCK.NEON;
-                else data[idx] = BLOCK.GRASS;
-              } else if (y >= surfY - 3) {
-                data[idx] = surfY < CONFIG.SEA_LEVEL ? BLOCK.SAND : BLOCK.DIRT;
-              } else {
-                const ch = hash3D(wx, y, wz, 909);
-                data[idx] = (y <= 5 && ch > 0.968) ? BLOCK.GLOW_ORE : BLOCK.STONE;
-              }
-            } else if (y <= CONFIG.SEA_LEVEL) {
-              data[idx] = BLOCK.WATER;
-            }
+      function damagePlayer(amount, source, knockDirX, knockDirZ) {
+        if (!isSurvivalMode() || player.dead || player.iFrames > 0) return;
+        player.hp = Math.max(0, player.hp - amount);
+        player.iFrames = 1.05;
+        if (Number.isFinite(knockDirX) && Number.isFinite(knockDirZ)) {
+          player.vx += knockDirX * 8.5;
+          player.vz += knockDirZ * 8.5;
+          player.vy = Math.max(player.vy, 5.2);
+          player.onGround = false;
+        }
+        damageFlash.style.opacity = '1';
+        setTimeout(() => { damageFlash.style.opacity = '0'; }, 140);
+        playSfx(140, 0.16, 'sawtooth', 0.08);
+        if (source) showToast(source);
+        updateHud();
+
+        if (player.hp <= 0) {
+          player.dead = true;
+          player.respawnTimer = 3.0;
+          endActiveEvent(false);
+          deathOverlay.classList.add('open');
+          deathCountdown.textContent = 'Respawning at start in 3s...';
+        }
+      }
+
+      function respawnPlayer() {
+        const groundY = terrainHeight(SPAWN_POS.x, SPAWN_POS.z);
+        player.x = SPAWN_POS.x;
+        player.y = groundY + 1.1;
+        player.z = SPAWN_POS.z;
+        player.vx = 0;
+        player.vy = 0;
+        player.vz = 0;
+        player.onGround = true;
+        player.coyoteTimer = 0.14;
+        player.jumpBufferTimer = 0;
+        player.hp = player.maxHp;
+        player.iFrames = 1.4;
+        player.dead = false;
+        player.respawnTimer = 0;
+        deathOverlay.classList.remove('open');
+        showToast('Respawned at start');
+        updateHud();
+      }
+
+      function triggerEvent(kind) {
+        if (kind === 'survival' && !isSurvivalMode()) {
+          showToast('Survival Events only happen in Survival mode!');
+          return;
+        }
+        if (kind === 'survival') {
+          const name = SURVIVAL_EVENTS[Math.floor(Math.random() * SURVIVAL_EVENTS.length)];
+          const type = name === 'Horror Swarm' ? 'horror_swarm' : name.toLowerCase().replace(/\s+/g, '_');
+          activeEvent = { kind: 'survival', name, type };
+          eventTimer = 14;
+          settings.horrorSwarmActive = type === 'horror_swarm';
+          eventBanner.className = 'survival';
+          eventBanner.textContent = '⚠ SURVIVAL EVENT: ' + name.toUpperCase();
+          eventBanner.style.display = 'block';
+          playSfx(110, 0.35, 'sawtooth', 0.09);
+          if (type === 'horror_swarm') {
+            ensureHorrorSwarmPack(3);
+          } else {
+            clearHorrorMobs();
           }
+        } else {
+          const name = FUN_EVENTS[Math.floor(Math.random() * FUN_EVENTS.length)];
+          activeEvent = { kind: 'fun', name, type: name.toLowerCase().replace(/\s+/g, '_') };
+          eventTimer = 14;
+          settings.horrorSwarmActive = false;
+          clearHorrorMobs();
+          eventBanner.className = 'fun';
+          eventBanner.textContent = '✦ FUN EVENT: ' + name.toUpperCase();
+          eventBanner.style.display = 'block';
+          playSfx(620, 0.2, 'triangle', 0.06);
+        }
+      }
 
-          if (surfY >= CONFIG.SEA_LEVEL && hash2D(wx, wz, 303) > 0.985 && lx > 1 && lx < size - 2 && lz > 1 && lz < size - 2) {
-            const trunkMat = biome === 'scary' ? BLOCK.SCARY_WOOD : BLOCK.WOOD;
-            for (let ty = 1; ty <= 4; ty++) {
-              if (surfY + ty < hMax) data[((surfY + ty) * size + lz) * size + lx] = trunkMat;
-            }
-            for (let dy = 3; dy <= 5; dy++) {
-              for (let dz = -1; dz <= 1; dz++) {
-                for (let dx = -1; dx <= 1; dx++) {
-                  const ly = surfY + dy;
-                  if (ly < hMax && !(dx === 0 && dz === 0 && dy < 5)) {
-                    data[(ly * size + (lz + dz)) * size + (lx + dx)] = BLOCK.LEAVES;
+      function updateHud() {
+        if (isSurvivalMode()) {
+          hpWrap.style.display = 'inline-flex';
+          hpText.textContent = String(Math.ceil(player.hp));
+          const pct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+          hpFill.style.width = pct + '%';
+          hpFill.style.backgroundColor = pct > 55 ? '#22c55e' : pct > 25 ? '#eab308' : '#ef4444';
+        } else {
+          hpWrap.style.display = 'none';
+        }
+        scoreText.textContent = 'Score: ' + player.score;
+        objText.textContent = objective.label + ' ' + objective.progress + '/' + objective.target;
+      }
+
+      // =========================================================================
+      // 4. Procedural Voxel Terrain, Chunks & Dirty Face Mesh Cache
+      // =========================================================================
+      const chunks = new Map();
+      const particles = [];
+
+      function hash2(x, z) {
+        const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      }
+
+      function valueNoise2D(x, z) {
+        const ix = Math.floor(x);
+        const iz = Math.floor(z);
+        const fx = x - ix;
+        const fz = z - iz;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uz = fz * fz * (3 - 2 * fz);
+        const a = hash2(ix, iz);
+        const b = hash2(ix + 1, iz);
+        const c = hash2(ix, iz + 1);
+        const d = hash2(ix + 1, iz + 1);
+        return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+      }
+
+      function terrainHeight(wx, wz) {
+        const base = valueNoise2D(wx * 0.055, wz * 0.055) * 8.5;
+        const ridge = valueNoise2D(wx * 0.13 + 41, wz * 0.13 - 17) * 4.2;
+        const h = Math.floor(4 + base + ridge);
+        return Math.max(2, Math.min(16, h));
+      }
+
+      function chunkKey(cx, cz) {
+        return cx + ',' + cz;
+      }
+
+      function generateChunk(cx, cz) {
+        const key = chunkKey(cx, cz);
+        if (chunks.has(key)) return chunks.get(key);
+
+        const data = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE * WORLD_MAX_Y);
+        const idx = (lx, y, lz) => (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
+
+        for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+          for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+            const wx = cx * CHUNK_SIZE + lx;
+            const wz = cz * CHUNK_SIZE + lz;
+            const h = terrainHeight(wx, wz);
+
+            data[idx(lx, 0, lz)] = BEDROCK;
+            for (let y = 1; y < h - 2; y++) data[idx(lx, y, lz)] = STONE;
+            for (let y = Math.max(1, h - 2); y < h; y++) data[idx(lx, y, lz)] = DIRT;
+
+            if (h >= 10) data[idx(lx, h, lz)] = SNOW;
+            else if (h >= 8) data[idx(lx, h, lz)] = DIRT;
+            else data[idx(lx, h, lz)] = h < SEA_LEVEL ? DIRT : GRASS;
+
+            if (h < SEA_LEVEL) {
+              for (let y = h + 1; y <= SEA_LEVEL; y++) data[idx(lx, y, lz)] = WATER;
+            } else if (h >= 5 && h <= 8 && hash2(wx * 1.9, wz * 2.3) > 0.965) {
+              const trunkTop = Math.min(WORLD_MAX_Y - 4, h + 4);
+              for (let y = h + 1; y <= trunkTop; y++) data[idx(lx, y, lz)] = WOOD;
+              for (let dy = -1; dy <= 2; dy++) {
+                for (let dx = -2; dx <= 2; dx++) {
+                  for (let dz = -2; dz <= 2; dz++) {
+                    const tx = lx + dx, ty = trunkTop + dy, tz = lz + dz;
+                    if (tx >= 0 && tx < CHUNK_SIZE && tz >= 0 && tz < CHUNK_SIZE && ty > 0 && ty < WORLD_MAX_Y) {
+                      if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) <= 4 && data[idx(tx, ty, tz)] === AIR) {
+                        data[idx(tx, ty, tz)] = LEAVES;
+                      }
+                    }
                   }
                 }
               }
             }
           }
         }
+
+        const chunk = { cx, cz, data, dirty: true, mesh: null };
+        chunks.set(key, chunk);
+        return chunk;
       }
 
-      const prev = chunks.get(key);
-      const chunk = {
-        cx, cz, data,
-        detailDirty: true, faceCount: 0, pos: null, meta: null, center: null,
-        lodDirty: true, lodFaceCount: prev ? prev.lodFaceCount : 0,
-        lodPos: prev ? prev.lodPos : null, lodMeta: prev ? prev.lodMeta : null, lodCenter: prev ? prev.lodCenter : null,
-        lastTier: 0,
-        spawnTime: prev ? prev.spawnTime : (worldClock + Math.min(0.2, Math.hypot(cx, cz) * 0.02)),
-        spawnProgress: prev ? prev.spawnProgress : 0
-      };
-      chunks.set(key, chunk);
-      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nb = chunks.get(`${cx + dx},${cz + dz}`);
-        if (nb) { nb.detailDirty = true; nb.lodDirty = true; }
-      }
-      return chunk;
-    }
-
-    function ensureLodChunk(cx, cz) {
-      const key = `${cx},${cz}`;
-      let ch = chunks.get(key);
-      if (!ch) {
-        ch = {
-          cx, cz, data: null,
-          detailDirty: true, faceCount: 0, pos: null, meta: null, center: null,
-          lodDirty: true, lodFaceCount: 0, lodPos: null, lodMeta: null, lodCenter: null,
-          lastTier: 1,
-          spawnTime: worldClock + Math.min(0.2, Math.hypot(cx, cz) * 0.015),
-          spawnProgress: 0
-        };
-        chunks.set(key, ch);
-      }
-      if (ch.lodDirty) rebuildChunkLodFaces(ch);
-      return ch;
-    }
-
-    function getBlock(x, y, z) {
-      const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
-      if (iy < 0) return BLOCK.BEDROCK;
-      if (iy >= CONFIG.WORLD_HEIGHT) return BLOCK.AIR;
-      const ek = `${ix},${iy},${iz}`;
-      if (edits.has(ek)) return edits.get(ek);
-      const size = CONFIG.CHUNK_SIZE;
-      const cx = Math.floor(ix / size), cz = Math.floor(iz / size);
-      const lx = ((ix % size) + size) % size;
-      const lz = ((iz % size) + size) % size;
-      const ch = chunks.get(`${cx},${cz}`);
-      if (!ch || !ch.data) return BLOCK.AIR;
-      return ch.data[(iy * size + lz) * size + lx];
-    }
-
-    function setBlock(x, y, z, id) {
-      const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
-      if (iy <= 0 || iy >= CONFIG.WORLD_HEIGHT) return false;
-      edits.set(`${ix},${iy},${iz}`, id);
-      const size = CONFIG.CHUNK_SIZE;
-      const cx = Math.floor(ix / size), cz = Math.floor(iz / size);
-      for (let dz = -1; dz <= 1; dz++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          const ch = chunks.get(`${cx + dx},${cz + dz}`);
-          if (ch) { ch.detailDirty = true; if (dx === 0 && dz === 0) ch.lodDirty = true; }
+      function getBlock(wx, y, wz) {
+        const iy = Math.floor(y);
+        if (iy <= 0) return BEDROCK;
+        if (iy >= WORLD_MAX_Y) return AIR;
+        const ix = Math.floor(wx);
+        const iz = Math.floor(wz);
+        const cx = Math.floor(ix / CHUNK_SIZE);
+        const cz = Math.floor(iz / CHUNK_SIZE);
+        const chunk = chunks.get(chunkKey(cx, cz));
+        if (!chunk) {
+          const h = terrainHeight(ix, iz);
+          if (iy > h) return iy <= SEA_LEVEL ? WATER : AIR;
+          if (iy === h) return h >= 10 ? SNOW : (h >= 8 ? DIRT : (h < SEA_LEVEL ? DIRT : GRASS));
+          if (iy >= h - 2) return DIRT;
+          return STONE;
         }
-      }
-      return true;
-    }
-
-    // =========================================================================
-    // 5. Mobs, Splashes & World Initialization
-    // =========================================================================
-    function spawnEntities() {
-      entities.length = 0;
-      const types = ['cow', 'pig', 'dancer', 'horror'];
-      for (let i = 0; i < 14; i++) {
-        const angle = (i / 14) * Math.PI * 2 + hash2D(i, 1, 88) * 0.4;
-        const dist = 6 + hash2D(i, 2, 88) * 24;
-        const x = Math.cos(angle) * dist, z = Math.sin(angle) * dist;
-        const y = terrainHeight(Math.floor(x), Math.floor(z)) + 1;
-        entities.push({
-          id: i, type: types[i % 4], x, y, z,
-          yaw: hash2D(i, 3, 88) * Math.PI * 2,
-          phase: hash2D(i, 4, 88) * Math.PI * 2,
-          petTimer: 0, moveTimer: 1 + hash2D(i, 5, 88) * 3
-        });
-      }
-    }
-
-    function spawnSplash(x, y, z, color = [250, 204, 21]) {
-      const maxSplashes = settings.emergencyOpt ? 4 : 8;
-      const maxDroplets = settings.emergencyOpt ? 64 : 140;
-      if (splashes.length >= maxSplashes) splashes.shift();
-      splashes.push({ x, y, z, radius: 0.25, maxRadius: 2.8, life: 0.72, maxLife: 0.72, color });
-      const count = settings.emergencyOpt ? 9 : 16;
-      for (let i = 0; i < count; i++) {
-        if (droplets.length >= maxDroplets) droplets.shift();
-        const a = (i / count) * Math.PI * 2 + hash3D(i, splashes.length, Math.floor(x), 42) * 0.5;
-        const spd = 2.6 + hash3D(i, 2, Math.floor(z), 42) * 4.8;
-        droplets.push({
-          x, y: y + 0.15, z,
-          vx: Math.cos(a) * spd, vy: 3.8 + hash3D(i, 3, Math.floor(y), 42) * 5.0, vz: Math.sin(a) * spd,
-          life: 0.72, maxLife: 0.72, color
-        });
-      }
-      playTone(640, 0.11, 'sine', 0.05);
-    }
-
-    function recenterCamera() {
-      const groundY = terrainHeight(Math.floor(player.x), Math.floor(player.z)) + 1.1;
-      if (!Number.isFinite(player.x) || !Number.isFinite(player.z)) { player.x = 0.5; player.z = 0.5; }
-      if (!Number.isFinite(player.y) || player.y < 1.02 || player.y > CONFIG.WORLD_HEIGHT + 24) {
-        player.y = groundY;
-        player.vy = 0;
-      }
-      player.yaw = normalizeYaw(player.yaw);
-      player.pitch = clampPitch(player.pitch);
-    }
-
-    function warmInitialWorld(compact = false) {
-      chunks.clear();
-      edits.clear();
-      splashes.length = 0;
-      droplets.length = 0;
-      worldClock = 0;
-      const radius = compact ? 1 : 2;
-      for (let dz = -radius; dz <= radius; dz++) {
-        for (let dx = -radius; dx <= radius; dx++) {
-          const ch = ensureChunkData(dx, dz);
-          ch.spawnTime = -1;
-          ch.spawnProgress = 1;
-          ch.detailDirty = true;
-        }
-      }
-      for (let dz = -radius; dz <= radius; dz++) {
-        for (let dx = -radius; dx <= radius; dx++) {
-          const ch = chunks.get(`${dx},${dz}`);
-          if (ch && ch.detailDirty) rebuildChunkDetailFaces(ch);
-        }
-      }
-      player.x = 0.5;
-      player.z = 0.5;
-      player.y = terrainHeight(0, 0) + 1.1;
-      player.vx = 0; player.vy = 0; player.vz = 0;
-      player.yaw = 0; player.pitch = -0.14;
-      spawnEntities();
-    }
-
-    // =========================================================================
-    // 6. UI, Knob-Only Sliders & Drawer Containment
-    // =========================================================================
-    const settingsDrawer = document.getElementById('settingsDrawer');
-    const menuBtn = document.getElementById('menuBtn');
-    const closeMenuBtn = document.getElementById('closeMenuBtn');
-
-    function bindKnobOnlySlider({ sliderId, thumbId, fillId, min, max, step, getVal, setVal, formatVal }) {
-      const slider = document.getElementById(sliderId);
-      const thumb = document.getElementById(thumbId);
-      const fill = document.getElementById(fillId);
-      let dragging = false;
-
-      function syncUI() {
-        const val = getVal();
-        const ratio = Math.min(1, Math.max(0, (val - min) / (max - min)));
-        const rect = slider.getBoundingClientRect();
-        const pad = 12;
-        const innerW = Math.max(1, rect.width - pad * 2);
-        thumb.style.left = `${pad + ratio * innerW}px`;
-        fill.style.width = `${ratio * 100}%`;
-        formatVal(val);
+        const lx = ((ix % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+        const lz = ((iz % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+        return chunk.data[(iy * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
       }
 
-      thumb.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        dragging = true;
-        thumb.setPointerCapture(e.pointerId);
-      });
-      thumb.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const rect = slider.getBoundingClientRect();
-        const pad = 12;
-        const innerW = Math.max(1, rect.width - pad * 2);
-        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left - pad) / innerW));
-        let next = min + ratio * (max - min);
-        if (step > 0) next = Math.round(next / step) * step;
-        setVal(Math.min(max, Math.max(min, next)));
-        syncUI();
-      });
-      const endDrag = (e) => {
-        if (!dragging) return;
-        dragging = false;
-        try { thumb.releasePointerCapture(e.pointerId); } catch (_) {}
-      };
-      thumb.addEventListener('pointerup', endDrag);
-      thumb.addEventListener('pointercancel', endDrag);
-      syncUI();
-      return syncUI;
-    }
-
-    const syncFovUI = bindKnobOnlySlider({
-      sliderId: 'fovSlider', thumbId: 'fovThumb', fillId: 'fovFill',
-      min: 70, max: 130, step: 1,
-      getVal: () => settings.fovDeg, setVal: (v) => { settings.fovDeg = v; },
-      formatVal: (v) => { document.getElementById('fovVal').textContent = `${v}°`; }
-    });
-    const syncDistUI = bindKnobOnlySlider({
-      sliderId: 'distSlider', thumbId: 'distThumb', fillId: 'distFill',
-      min: 3, max: 18, step: 1,
-      getVal: () => settings.renderChunks, setVal: (v) => {
-        settings.renderChunks = settings.emergencyOpt ? Math.min(5, v) : v;
-      },
-      formatVal: (v) => { document.getElementById('distVal').textContent = `${v} ch`; }
-    });
-    const syncSensUI = bindKnobOnlySlider({
-      sliderId: 'sensSlider', thumbId: 'sensThumb', fillId: 'sensFill',
-      min: 0.4, max: 2.2, step: 0.05,
-      getVal: () => settings.sensitivity, setVal: (v) => { settings.sensitivity = v; },
-      formatVal: (v) => { document.getElementById('sensVal').textContent = v.toFixed(2); }
-    });
-
-    function setDrawerOpen(open) {
-      settingsDrawer.classList.toggle('open', open);
-      menuBtn.classList.toggle('active', open);
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) {
-        settingsDrawer.style.display = 'flex';
-        settingsDrawer.style.visibility = 'visible';
-        settingsDrawer.style.opacity = '1';
-        settingsDrawer.style.pointerEvents = 'auto';
-        settingsDrawer.style.transform = 'translate3d(0, 0, 0)';
-        closeMenuBtn.style.display = 'inline-flex';
-        closeMenuBtn.style.visibility = 'visible';
-        closeMenuBtn.style.pointerEvents = 'auto';
-        closeMenuBtn.style.width = '28px';
-        closeMenuBtn.style.height = '28px';
-        requestAnimationFrame(() => { syncFovUI(); syncDistUI(); syncSensUI(); });
-      } else {
-        settingsDrawer.style.display = 'none';
-        settingsDrawer.style.visibility = 'hidden';
-        settingsDrawer.style.opacity = '0';
-        settingsDrawer.style.pointerEvents = 'none';
-        settingsDrawer.style.transform = 'translate3d(-110%, 0, 0)';
-        closeMenuBtn.style.display = 'none';
-        closeMenuBtn.style.visibility = 'hidden';
-        closeMenuBtn.style.pointerEvents = 'none';
-        closeMenuBtn.style.width = '0px';
-        closeMenuBtn.style.height = '0px';
-      }
-    }
-    setDrawerOpen(false);
-
-    menuBtn.addEventListener('click', (e) => { e.stopPropagation(); setDrawerOpen(!settingsDrawer.classList.contains('open')); });
-    closeMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); setDrawerOpen(false); });
-
-    function syncQualityButtons() {
-      document.querySelectorAll('#qualityGroup .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.q === settings.quality));
-      const p = QUALITY_PRESETS[settings.quality] || QUALITY_PRESETS.med;
-      document.getElementById('qualityVal').textContent = p.label;
-    }
-    function syncDprButtons() {
-      document.querySelectorAll('#dprGroup .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.dpr === settings.dprMode));
-      document.getElementById('dprVal').textContent = settings.dprMode === 'auto' ? 'AUTO' : `${settings.dprMode}x`;
-    }
-    function syncEmergencyUI() {
-      const btn = document.getElementById('emergToggleBtn');
-      btn.textContent = `Emergency Opt: ${settings.emergencyOpt ? 'ON' : 'OFF'}`;
-      btn.classList.toggle('active', settings.emergencyOpt);
-      document.getElementById('emergStatus').textContent = settings.emergencyOpt ? 'ON' : 'OFF';
-    }
-
-    document.querySelectorAll('#qualityGroup .seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => { settings.quality = btn.dataset.q; syncQualityButtons(); });
-    });
-    document.querySelectorAll('#dprGroup .seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => { settings.dprMode = btn.dataset.dpr; syncDprButtons(); });
-    });
-    document.querySelectorAll('#armsModeGroup .seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        settings.armsMode = btn.dataset.arms;
-        document.querySelectorAll('#armsModeGroup .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.arms === settings.armsMode));
-        document.getElementById('armsModeVal').textContent = settings.armsMode.toUpperCase();
-      });
-    });
-
-    function applyLagSafePreset() {
-      settings.quality = 'bal';
-      settings.dprMode = '0.5';
-      settings.dynScale = 0.5;
-      settings.fovDeg = 92;
-      settings.renderChunks = Math.min(settings.renderChunks, 5);
-      syncFovUI(); syncDistUI(); syncQualityButtons(); syncDprButtons();
-    }
-
-    document.getElementById('emergToggleBtn').addEventListener('click', () => {
-      if (!settings.emergencyOpt) {
-        settings.emergencySnapshot = {
-          quality: settings.quality, dprMode: settings.dprMode, fovDeg: settings.fovDeg,
-          renderChunks: settings.renderChunks, dynScale: settings.dynScale
-        };
-        settings.emergencyOpt = true;
-        applyLagSafePreset();
-        syncEmergencyUI();
-        showToast('Emergency Opt ON');
-      } else {
-        settings.emergencyOpt = false;
-        const snap = settings.emergencySnapshot;
-        if (snap) {
-          settings.quality = snap.quality; settings.dprMode = snap.dprMode; settings.fovDeg = snap.fovDeg;
-          settings.renderChunks = Math.max(3, Math.min(18, snap.renderChunks)); settings.dynScale = snap.dynScale;
-          syncFovUI(); syncDistUI(); syncQualityButtons(); syncDprButtons();
-        }
-        syncEmergencyUI();
-        showToast('Emergency Opt OFF');
-      }
-    });
-
-    document.getElementById('emergPresetBtn').addEventListener('click', () => {
-      if (!settings.emergencyOpt && !settings.emergencySnapshot) {
-        settings.emergencySnapshot = {
-          quality: settings.quality, dprMode: settings.dprMode, fovDeg: settings.fovDeg,
-          renderChunks: settings.renderChunks, dynScale: settings.dynScale
-        };
-      }
-      settings.emergencyOpt = true;
-      applyLagSafePreset();
-      syncEmergencyUI();
-      showToast('Lag-Safe Preset Applied');
-    });
-
-    const skyBtn = document.getElementById('skyBtn');
-    skyBtn.addEventListener('click', () => {
-      const idx = (SKY_MODES.indexOf(settings.skyMode) + 1) % SKY_MODES.length;
-      settings.skyMode = SKY_MODES[idx];
-      skyBtn.textContent = `SKY: ${settings.skyMode.toUpperCase()}`;
-    });
-
-    const audioBtn = document.getElementById('audioBtn');
-    audioBtn.addEventListener('click', () => {
-      settings.audioOn = !settings.audioOn;
-      audioBtn.style.borderColor = settings.audioOn ? '#38bdf8' : 'rgba(255,255,255,0.26)';
-      showToast(settings.audioOn ? 'Audio: ON' : 'Audio: OFF');
-      if (settings.audioOn) playTone(520, 0.12, 'sine', 0.08);
-    });
-
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      const isPortrait = (window.innerWidth || 360) < (window.innerHeight || 640);
-      warmInitialWorld(isPortrait || settings.emergencyOpt);
-      renderFrame(CONFIG.FIXED_DT);
-      showToast('World Reset & Recentered');
-    });
-
-    // =========================================================================
-    // 7. Touch Controls & Keyboard
-    // =========================================================================
-    const keys = Object.create(null);
-    window.addEventListener('keydown', (e) => {
-      keys[e.code] = true;
-      if (e.code === 'Space') player.jumpBufferTimer = CONFIG.JUMP_BUFFER;
-    });
-    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-
-    const joystickZone = document.getElementById('joystickZone');
-    const joystickKnob = document.getElementById('joystickKnob');
-    let joyTouchId = null, joyX = 0, joyY = 0;
-
-    function updateJoystick(clientX, clientY) {
-      const rect = joystickZone.getBoundingClientRect();
-      const maxR = rect.width * 0.42;
-      let dx = clientX - (rect.left + rect.width * 0.5);
-      let dy = clientY - (rect.top + rect.height * 0.5);
-      const len = Math.hypot(dx, dy);
-      if (len > maxR) { dx = (dx / len) * maxR; dy = (dy / len) * maxR; }
-      joyX = dx / maxR; joyY = dy / maxR;
-      joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-    }
-    function resetJoystick() { joyTouchId = null; joyX = 0; joyY = 0; joystickKnob.style.transform = 'translate(0px, 0px)'; }
-    joystickZone.addEventListener('pointerdown', (e) => { e.stopPropagation(); joyTouchId = e.pointerId; joystickZone.setPointerCapture(e.pointerId); updateJoystick(e.clientX, e.clientY); });
-    joystickZone.addEventListener('pointermove', (e) => { if (e.pointerId === joyTouchId) updateJoystick(e.clientX, e.clientY); });
-    joystickZone.addEventListener('pointerup', (e) => { if (e.pointerId === joyTouchId) resetJoystick(); });
-    joystickZone.addEventListener('pointercancel', (e) => { if (e.pointerId === joyTouchId) resetJoystick(); });
-
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
-    let lookTouchId = null, lastLookX = 0, lastLookY = 0;
-
-    canvas.addEventListener('pointerdown', (e) => {
-      if (settingsDrawer.classList.contains('open')) return;
-      lookTouchId = e.pointerId; lastLookX = e.clientX; lastLookY = e.clientY;
-    });
-    canvas.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== lookTouchId) return;
-      const dx = e.clientX - lastLookX, dy = e.clientY - lastLookY;
-      lastLookX = e.clientX; lastLookY = e.clientY;
-      const sens = 0.0052 * settings.sensitivity;
-      player.yaw = normalizeYaw(player.yaw + dx * sens);
-      player.pitch = clampPitch(player.pitch - dy * sens);
-    });
-    const endLook = (e) => { if (e.pointerId === lookTouchId) lookTouchId = null; };
-    canvas.addEventListener('pointerup', endLook);
-    canvas.addEventListener('pointercancel', endLook);
-
-    function raycastBlock(maxDist = 6.5) {
-      const cosP = Math.cos(player.pitch);
-      const dirX = Math.sin(player.yaw) * cosP, dirY = Math.sin(player.pitch), dirZ = Math.cos(player.yaw) * cosP;
-      const ox = player.x, oy = player.y + CONFIG.EYE_HEIGHT, oz = player.z;
-      for (let d = 0.3; d <= maxDist; d += 0.16) {
-        const bx = Math.floor(ox + dirX * d), by = Math.floor(oy + dirY * d), bz = Math.floor(oz + dirZ * d);
-        const id = getBlock(bx, by, bz);
-        if (isSolid(id)) return { x: bx, y: by, z: bz, id };
-      }
-      return null;
-    }
-
-    document.getElementById('jumpBtn').addEventListener('pointerdown', (e) => { e.stopPropagation(); player.jumpBufferTimer = CONFIG.JUMP_BUFFER; });
-    document.getElementById('breakBtn').addEventListener('click', (e) => {
-      e.stopPropagation(); player.armRecoil = 1;
-      const hit = raycastBlock(6.5);
-      if (!hit) return;
-      if (hit.y <= 0 || hit.id === BLOCK.BEDROCK) { showToast('Bedrock is indestructible'); return; }
-      setBlock(hit.x, hit.y, hit.z, BLOCK.AIR);
-      spawnSplash(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, MAT_RGB[hit.id] || [200, 200, 200]);
-      playTone(260, 0.09, 'square', 0.04);
-    });
-    document.getElementById('splashBtn').addEventListener('click', (e) => {
-      e.stopPropagation(); player.armRecoil = 1;
-      const hit = raycastBlock(7.5);
-      const tx = hit ? hit.x + 0.5 : player.x + Math.sin(player.yaw) * 3;
-      const ty = hit ? hit.y + 1.0 : player.y;
-      const tz = hit ? hit.z + 0.5 : player.z + Math.cos(player.yaw) * 3;
-      spawnSplash(tx, ty, tz, [56, 189, 248]);
-    });
-    document.getElementById('petBtn').addEventListener('click', (e) => {
-      e.stopPropagation(); player.armRecoil = 1;
-      let nearest = null, best = 6.5;
-      for (const ent of entities) {
-        const d = Math.hypot(ent.x - player.x, ent.z - player.z);
-        if (d < best) { best = d; nearest = ent; }
-      }
-      if (nearest) {
-        nearest.petTimer = 2.4;
-        spawnSplash(nearest.x, nearest.y + 1.1, nearest.z, [244, 114, 182]);
-        showToast(`Petted ${nearest.type}!`);
-      } else showToast('No mob nearby');
-    });
-
-    // =========================================================================
-    // 8. Fixed-Timestep Physics & 25Hz Mob AI
-    // =========================================================================
-    function collidesAABB(px, py, pz) {
-      const r = CONFIG.PLAYER_RADIUS, h = CONFIG.PLAYER_HEIGHT;
-      for (let y = Math.floor(py); y <= Math.floor(py + h); y++) {
-        for (let z = Math.floor(pz - r); z <= Math.floor(pz + r); z++) {
-          for (let x = Math.floor(px - r); x <= Math.floor(px + r); x++) {
-            if (isSolid(getBlock(x, y, z))) return true;
-          }
-        }
-      }
-      return false;
-    }
-
-    function stepPhysics(dt) {
-      let fwd = -joyY, right = joyX;
-      if (keys['KeyW'] || keys['ArrowUp']) fwd += 1;
-      if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) right += 1;
-      if (keys['KeyA'] || keys['ArrowLeft']) right -= 1;
-      const mag = Math.hypot(fwd, right);
-      if (mag > 1) { fwd /= mag; right /= mag; }
-
-      const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
-      const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
-      const wishVx = (fx * fwd + rx * right) * CONFIG.MOVE_SPEED;
-      const wishVz = (fz * fwd + rz * right) * CONFIG.MOVE_SPEED;
-
-      player.inWater = getBlock(player.x, player.y + 0.2, player.z) === BLOCK.WATER;
-      const accel = player.grounded ? 18 : 8;
-      player.vx += (wishVx - player.vx) * Math.min(1, accel * dt);
-      player.vz += (wishVz - player.vz) * Math.min(1, accel * dt);
-
-      if (player.grounded) player.coyoteTimer = CONFIG.COYOTE_TIME;
-      else player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
-
-      if (player.jumpBufferTimer > 0) {
-        player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - dt);
-        if (player.inWater) { player.vy = 5.4; player.jumpBufferTimer = 0; }
-        else if (player.coyoteTimer > 0) {
-          player.vy = CONFIG.JUMP_SPEED; player.grounded = false;
-          player.coyoteTimer = 0; player.jumpBufferTimer = 0; player.squash = 0.16;
-        }
+      function setBlock(wx, y, wz, id) {
+        const iy = Math.floor(y);
+        if (iy <= 0 || iy >= WORLD_MAX_Y) return;
+        const ix = Math.floor(wx);
+        const iz = Math.floor(wz);
+        const cx = Math.floor(ix / CHUNK_SIZE);
+        const cz = Math.floor(iz / CHUNK_SIZE);
+        const chunk = generateChunk(cx, cz);
+        const lx = ((ix % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+        const lz = ((iz % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+        chunk.data[(iy * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] = id;
+        chunk.dirty = true;
       }
 
-      player.vy -= CONFIG.GRAVITY * (player.inWater ? 0.28 : 1.0) * dt;
-      player.vy = Math.max(-28, Math.min(16, player.vy));
+      function buildChunkMesh(chunk) {
+        const faces = [];
+        const baseX = chunk.cx * CHUNK_SIZE;
+        const baseZ = chunk.cz * CHUNK_SIZE;
+        const sides = [
+          { nx: 0, nz: -1, shade: 0.84, c: [[0,0,0],[1,0,0],[1,1,0],[0,1,0]] },
+          { nx: 0, nz: 1,  shade: 0.92, c: [[1,0,1],[0,0,1],[0,1,1],[1,1,1]] },
+          { nx: -1, nz: 0, shade: 0.78, c: [[0,0,1],[0,0,0],[0,1,0],[0,1,1]] },
+          { nx: 1, nz: 0,  shade: 0.88, c: [[1,0,0],[1,0,1],[1,1,1],[1,1,0]] }
+        ];
 
-      const wasGrounded = player.grounded;
-      player.grounded = false;
-      const nx = player.x + player.vx * dt;
-      if (!collidesAABB(nx, player.y, player.z)) player.x = nx;
-      else if (wasGrounded && !collidesAABB(nx, player.y + 1.05, player.z)) { player.x = nx; player.y += 1.05; }
-      else player.vx = 0;
+        for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+          for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+            const wx = baseX + lx;
+            const wz = baseZ + lz;
+            const topY = terrainHeight(wx, wz);
 
-      const nz = player.z + player.vz * dt;
-      if (!collidesAABB(player.x, player.y, nz)) player.z = nz;
-      else if (wasGrounded && !collidesAABB(player.x, player.y + 1.05, nz)) { player.z = nz; player.y += 1.05; }
-      else player.vz = 0;
+            for (let y = Math.max(1, topY - 2); y <= Math.max(topY, SEA_LEVEL); y++) {
+              const id = getBlock(wx, y, wz);
+              if (id === AIR) continue;
+              const rgb = BLOCK_RGB[id] || BLOCK_RGB[GRASS];
+              const edge = BLOCK_EDGE[id] || 'rgba(0,0,0,0.2)';
 
-      const ny = player.y + player.vy * dt;
-      if (!collidesAABB(player.x, ny, player.z)) player.y = ny;
-      else {
-        if (player.vy < 0) player.grounded = true;
-        player.vy = 0;
-      }
-      if (player.y < 1.02) { player.y = 1.02; player.vy = 0; player.grounded = true; }
-      const minSafeY = terrainHeight(Math.floor(player.x), Math.floor(player.z)) - 6;
-      if (player.y < Math.max(1.02, minSafeY)) { player.y = Math.max(1.02, minSafeY); player.vy = 0; player.grounded = true; }
+              if (getBlock(wx, y + 1, wz) === AIR) {
+                faces.push({
+                  v: [[wx, y + 1, wz], [wx + 1, y + 1, wz], [wx + 1, y + 1, wz + 1], [wx, y + 1, wz + 1]],
+                  r: rgb[0], g: rgb[1], b: rgb[2], edge
+                });
+              }
 
-      const speed = Math.hypot(player.vx, player.vz);
-      player.armSwing += dt * (2.2 + speed * 1.45);
-      player.armRecoil = Math.max(0, player.armRecoil - dt * 4.5);
-      player.squash = Math.max(0, player.squash - dt * 0.85);
-      player.armLagYaw += (player.yaw - player.armLagYaw) * Math.min(1, dt * 14);
-      player.armLagPitch += (player.pitch - player.armLagPitch) * Math.min(1, dt * 14);
-
-      for (let i = splashes.length - 1; i >= 0; i--) {
-        const sp = splashes[i];
-        sp.life -= dt;
-        sp.radius += (sp.maxRadius - sp.radius) * Math.min(1, dt * 8);
-        if (sp.life <= 0) splashes.splice(i, 1);
-      }
-      for (let i = droplets.length - 1; i >= 0; i--) {
-        const dr = droplets[i];
-        dr.life -= dt; dr.vy -= CONFIG.GRAVITY * 0.75 * dt;
-        dr.x += dr.vx * dt; dr.y += dr.vy * dt; dr.z += dr.vz * dt;
-        if (dr.life <= 0) droplets.splice(i, 1);
-      }
-    }
-
-    function stepMobAI(dt) {
-      for (let i = 0; i < entities.length; i++) {
-        const ent = entities[i];
-        const dist = Math.hypot(ent.x - player.x, ent.z - player.z);
-        if (dist > 72) continue;
-        ent.phase += dt * (ent.type === 'dancer' ? 7.6 : (ent.type === 'horror' ? 4.4 : 2.6));
-        ent.moveTimer -= dt;
-        if (ent.moveTimer <= 0) {
-          ent.moveTimer = 1.4 + hash3D(ent.id, Math.floor(ent.x), Math.floor(ent.z), 99) * 2.8;
-          ent.yaw = normalizeYaw(ent.yaw + (hash3D(ent.id, ent.moveTimer * 10, 1, 99) - 0.5) * 2.2);
-        }
-        if (dist < 36) {
-          const spd = ent.type === 'dancer' ? 0.25 : 0.95;
-          const nx = ent.x + Math.sin(ent.yaw) * spd * dt;
-          const nz = ent.z + Math.cos(ent.yaw) * spd * dt;
-          const gy = terrainHeight(Math.floor(nx), Math.floor(nz)) + 1;
-          if (!isSolid(getBlock(nx, gy, nz))) { ent.x = nx; ent.z = nz; }
-          ent.y += (gy - ent.y) * Math.min(1, dt * 10);
-        }
-        if (ent.petTimer > 0) ent.petTimer = Math.max(0, ent.petTimer - dt);
-      }
-    }
-
-    // =========================================================================
-    // 9. Linear Planar/Scanline Rasterizer & Cached Linear Sky
-    // =========================================================================
-    const MAX_QUEUE = 16000;
-    const qBlockId = new Uint8Array(MAX_QUEUE);
-    const qFace = new Uint8Array(MAX_QUEUE);
-    const qAo = new Uint8Array(MAX_QUEUE);
-    const qBucket = new Uint8Array(MAX_QUEUE);
-    const qDepth = new Float32Array(MAX_QUEUE);
-    const qX = new Int16Array(MAX_QUEUE);
-    const qY = new Int16Array(MAX_QUEUE);
-    const qZ = new Int16Array(MAX_QUEUE);
-    const qColor = new Uint32Array(MAX_QUEUE);
-    const qVerts = new Array(MAX_QUEUE);
-    const qVCount = new Uint8Array(MAX_QUEUE);
-    for (let i = 0; i < MAX_QUEUE; i++) qVerts[i] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    const sortOrder = new Int32Array(MAX_QUEUE);
-    const bucketHead = new Int32Array(256);
-    const bucketNext = new Int32Array(MAX_QUEUE);
-    let qLen = 0;
-
-    const clipA = new Float32Array(24);
-    const clipB = new Float32Array(24);
-    const clipScratch = new Float32Array(24);
-
-    function clipQuadNear(pts, count, nearZ, out) {
-      if (count < 3 || !isFiniteQuad(pts, count)) return 0;
-      let outCount = 0;
-      for (let i = 0; i < count; i++) {
-        const j = (i + 1) % count;
-        const ax = pts[i * 3], ay = pts[i * 3 + 1], az = pts[i * 3 + 2];
-        const bx = pts[j * 3], by = pts[j * 3 + 1], bz = pts[j * 3 + 2];
-        if (!Number.isFinite(ax) || !Number.isFinite(ay) || !Number.isFinite(az) ||
-            !Number.isFinite(bx) || !Number.isFinite(by) || !Number.isFinite(bz)) return 0;
-        const aIn = az >= nearZ, bIn = bz >= nearZ;
-        const emit = (x, y, z) => {
-          if (outCount >= 8) return;
-          if (outCount > 0) {
-            const px = out[(outCount - 1) * 3], py = out[(outCount - 1) * 3 + 1], pz = out[(outCount - 1) * 3 + 2];
-            if (Math.abs(px - x) + Math.abs(py - y) + Math.abs(pz - z) < 1e-4) return;
-          }
-          out[outCount * 3] = x; out[outCount * 3 + 1] = y; out[outCount * 3 + 2] = z;
-          outCount++;
-        };
-        if (aIn && bIn) emit(bx, by, bz);
-        else if (aIn && !bIn) {
-          const denom = bz - az;
-          const t = Math.abs(denom) > 1e-6 ? Math.max(0, Math.min(1, (nearZ - az) / denom)) : 0;
-          emit(ax + (bx - ax) * t, ay + (by - ay) * t, nearZ);
-        } else if (!aIn && bIn) {
-          const denom = bz - az;
-          const t = Math.abs(denom) > 1e-6 ? Math.max(0, Math.min(1, (nearZ - az) / denom)) : 0;
-          emit(ax + (bx - ax) * t, ay + (by - ay) * t, nearZ);
-          emit(bx, by, bz);
-        }
-      }
-      if (outCount < 3) return 0;
-      let clean = 0;
-      for (let i = 0; i < outCount; i++) {
-        const x = out[i * 3], y = out[i * 3 + 1], z = out[i * 3 + 2];
-        if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return 0;
-        clipScratch[clean * 3] = x;
-        clipScratch[clean * 3 + 1] = y;
-        clipScratch[clean * 3 + 2] = z < nearZ ? nearZ : z;
-        clean++;
-      }
-      for (let i = 0; i < clean * 3; i++) out[i] = clipScratch[i];
-      return clean;
-    }
-
-    const skyCacheCanvas = document.createElement('canvas');
-    const skyCacheCtx = skyCacheCanvas.getContext('2d', { alpha: false });
-    let skyCacheKey = '';
-
-    function getCachedSkyBackdrop(w, h, skyMode, yaw, pitch) {
-      const key = `${skyMode}|${w}|${h}|${Math.round(yaw * 16)}|${Math.round(pitch * 16)}`;
-      if (skyCacheKey !== key) {
-        skyCacheKey = key;
-        if (skyCacheCanvas.width !== w || skyCacheCanvas.height !== h) {
-          skyCacheCanvas.width = w; skyCacheCanvas.height = h;
-        }
-        const horizonShift = Math.max(-h * 0.22, Math.min(h * 0.22, pitch * h * 0.24));
-        const g = skyCacheCtx.createLinearGradient(0, 0, 0, h);
-        if (skyMode === 'sunset') { g.addColorStop(0, '#1a1647'); g.addColorStop(0.52, '#c2410c'); g.addColorStop(1, '#fdba74'); }
-        else if (skyMode === 'night') { g.addColorStop(0, '#020617'); g.addColorStop(0.55, '#0f172a'); g.addColorStop(1, '#1e293b'); }
-        else if (skyMode === 'scary') { g.addColorStop(0, '#090510'); g.addColorStop(0.55, '#2e1065'); g.addColorStop(1, '#581c87'); }
-        else { g.addColorStop(0, '#1d4ed8'); g.addColorStop(0.58, '#60a5fa'); g.addColorStop(1, '#e0f2fe'); }
-        skyCacheCtx.fillStyle = g;
-        skyCacheCtx.fillRect(0, 0, w, h);
-
-        const hy = h * 0.54 + horizonShift;
-        const band = skyCacheCtx.createLinearGradient(0, hy - h * 0.16, 0, hy + h * 0.18);
-        const hazeRgb = skyMode === 'sunset' ? '253,186,116' : skyMode === 'night' ? '51,65,85' : skyMode === 'scary' ? '126,34,206' : '224,242,254';
-        band.addColorStop(0, `rgba(${hazeRgb},0)`);
-        band.addColorStop(0.5, `rgba(${hazeRgb},0.34)`);
-        band.addColorStop(1, `rgba(${hazeRgb},0)`);
-        skyCacheCtx.fillStyle = band;
-        skyCacheCtx.fillRect(0, hy - h * 0.16, w, h * 0.34);
-
-        const sunX = w * (0.5 + Math.sin(yaw - 0.7) * 0.34);
-        const sunY = h * 0.22 + horizonShift * 0.5;
-        const sunSz = Math.max(18, Math.min(w, h) * 0.075);
-        skyCacheCtx.fillStyle = skyMode === 'night' ? 'rgba(226,232,240,0.72)' : skyMode === 'scary' ? 'rgba(216,180,254,0.62)' : 'rgba(255,251,235,0.68)';
-        skyCacheCtx.fillRect(sunX - sunSz * 0.5, sunY - sunSz * 0.5, sunSz, sunSz);
-      }
-      return skyCacheCanvas;
-    }
-
-    function pushProjectedFace(blockId, face, aoByte, bx, by, bz, camPts, count, focal, halfW, halfH, maxD, colorRgb, planarDepth, minAreaPx) {
-      if (qLen >= MAX_QUEUE) return;
-      const n = clipQuadNear(camPts, count, CONFIG.NEAR_PLANE, clipB);
-      if (n < 3) return;
-
-      let area2 = 0, dSum = 0, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-      const out = qVerts[qLen];
-      const maxProjR = Math.max(halfW, halfH) * 2.6;
-
-      for (let i = 0; i < n; i++) {
-        const vx = clipB[i * 3], vy = clipB[i * 3 + 1], vz = clipB[i * 3 + 2];
-        const safeZ = vz > CONFIG.NEAR_PLANE ? vz : CONFIG.NEAR_PLANE;
-        dSum += safeZ;
-        const invZ = focal / safeZ;
-        const sx = Math.max(-maxProjR, Math.min(maxProjR, halfW + vx * invZ));
-        const sy = Math.max(-maxProjR, Math.min(maxProjR, halfH - vy * invZ));
-        if (!Number.isFinite(sx) || !Number.isFinite(sy)) return;
-        out[i * 2] = sx; out[i * 2 + 1] = sy;
-        if (sx < minX) minX = sx; if (sx > maxX) maxX = sx;
-        if (sy < minY) minY = sy; if (sy > maxY) maxY = sy;
-      }
-
-      for (let i = 0; i < n; i++) {
-        const j = (i + 1) % n;
-        area2 += out[i * 2] * out[j * 2 + 1] - out[j * 2] * out[i * 2 + 1];
-      }
-      if (Math.abs(area2) < 1.2) return;
-      if ((maxX - minX) * (maxY - minY) < minAreaPx) return;
-      if (maxX < -halfW * 0.45 || minX > halfW * 2.45 || maxY < -halfH * 0.45 || minY > halfH * 2.45) return;
-
-      const depth = Number.isFinite(planarDepth) ? Math.max(CONFIG.NEAR_PLANE, planarDepth) : Math.max(CONFIG.NEAR_PLANE, dSum / n);
-      if (depth > maxD * 1.08) return;
-
-      qBlockId[qLen] = blockId;
-      qFace[qLen] = face;
-      qAo[qLen] = aoByte;
-      qDepth[qLen] = depth;
-      const band = (depth / Math.max(1, maxD)) * 255;
-      qBucket[qLen] = band > 255 ? 255 : (band < 0 ? 0 : band | 0);
-      qX[qLen] = bx; qY[qLen] = by; qZ[qLen] = bz;
-      qColor[qLen] = colorRgb ? (0x80000000 | (colorRgb[0] << 16) | (colorRgb[1] << 8) | colorRgb[2]) : 0;
-      qVCount[qLen] = n;
-      qLen++;
-    }
-
-    function pushBox(x, y, z, w, h, d, yaw, colorRgb, sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD) {
-      const sy = Math.sin(yaw), cy = Math.cos(yaw);
-      const hx = w * 0.5, hz = d * 0.5;
-      const fillC = (lx, ly, lz, idx) => {
-        const wx = x + lx * cy + lz * sy, wy = y + ly, wz = z - lx * sy + lz * cy;
-        const dx = wx - camX, dy = wy - camY, dz = wz - camZ;
-        const rx = dx * cosY - dz * sinY, rz = dx * sinY + dz * cosY;
-        clipA[idx * 3] = rx;
-        clipA[idx * 3 + 1] = dy * cosP - rz * sinP;
-        clipA[idx * 3 + 2] = dy * sinP + rz * cosP;
-      };
-      const ix = x | 0, iy = y | 0, iz = z | 0;
-      const pDepth = (x - camX) * sinY + (z - camZ) * cosY;
-      fillC(-hx, h, -hz, 0); fillC(-hx, h, hz, 1); fillC(hx, h, hz, 2); fillC(hx, h, -hz, 3);
-      pushProjectedFace(BLOCK.STONE, 0, 255, ix, iy, iz, clipA, 4, focal, halfW, halfH, maxD, colorRgb, pDepth, CONFIG.MIN_FACE_AREA_PX);
-      fillC(-hx, h, hz, 0); fillC(-hx, 0, hz, 1); fillC(hx, 0, hz, 2); fillC(hx, h, hz, 3);
-      pushProjectedFace(BLOCK.STONE, 2, 238, ix, iy, iz, clipA, 4, focal, halfW, halfH, maxD, colorRgb, pDepth, CONFIG.MIN_FACE_AREA_PX);
-      fillC(hx, h, -hz, 0); fillC(hx, 0, -hz, 1); fillC(-hx, 0, -hz, 2); fillC(-hx, h, -hz, 3);
-      pushProjectedFace(BLOCK.STONE, 3, 225, ix, iy, iz, clipA, 4, focal, halfW, halfH, maxD, colorRgb, pDepth, CONFIG.MIN_FACE_AREA_PX);
-      fillC(hx, h, hz, 0); fillC(hx, 0, hz, 1); fillC(hx, 0, -hz, 2); fillC(hx, h, -hz, 3);
-      pushProjectedFace(BLOCK.STONE, 4, 232, ix, iy, iz, clipA, 4, focal, halfW, halfH, maxD, colorRgb, pDepth, CONFIG.MIN_FACE_AREA_PX);
-      fillC(-hx, h, -hz, 0); fillC(-hx, 0, -hz, 1); fillC(-hx, 0, hz, 2); fillC(-hx, h, hz, 3);
-      pushProjectedFace(BLOCK.STONE, 5, 232, ix, iy, iz, clipA, 4, focal, halfW, halfH, maxD, colorRgb, pDepth, CONFIG.MIN_FACE_AREA_PX);
-    }
-
-    function pushMobRig(ent, sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD) {
-      const bob = Math.sin(ent.phase) * 0.07;
-      const sy = Math.sin(ent.yaw), cy = Math.cos(ent.yaw);
-      const fwd = (dist) => ({ x: ent.x + sy * dist, z: ent.z + cy * dist });
-
-      if (ent.type === 'dancer') {
-        const armSwing = Math.sin(ent.phase) * 0.45;
-        pushBox(ent.x, ent.y + 0.72 + bob, ent.z, 0.56, 0.68, 0.34, ent.yaw, [37, 99, 235], sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD);
-        const hp = fwd(0.04);
-        pushBox(hp.x, ent.y + 1.44 + bob, hp.z, 0.48, 0.48, 0.48, ent.yaw, [248, 214, 188], sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD);
-        pushBox(hp.x, ent.y + 1.92 + bob, hp.z, 0.54, 0.14, 0.58, ent.yaw, [236, 72, 153], sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD);
-        for (const side of [-1, 1]) {
-          pushBox(ent.x + cy * side * 0.38, ent.y + 0.85 + armSwing * side, ent.z - sy * side * 0.38, 0.18, 0.58, 0.18, ent.yaw, [248, 214, 188], sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD);
-        }
-        return;
-      }
-
-      const bodyColor = ent.type === 'pig' ? [244, 158, 176] : ent.type === 'cow' ? [112, 74, 48] : [34, 14, 46];
-      const headColor = ent.type === 'horror' ? [220, 38, 38] : bodyColor;
-      pushBox(ent.x, ent.y + 0.48 + bob, ent.z, 0.72, 0.58, 0.98, ent.yaw, bodyColor, sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD);
-      const hp = fwd(0.56);
-      pushBox(hp.x, ent.y + 0.88 + bob, hp.z, 0.56, 0.52, 0.54, ent.yaw, headColor, sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD);
-      const eyeCol = ent.type === 'horror' ? [255, 240, 120] : [24, 24, 32];
-      const ep = fwd(0.84);
-      pushBox(ep.x + cy * 0.14, ent.y + 1.04 + bob, ep.z - sy * 0.14, 0.1, 0.09, 0.08, ent.yaw, eyeCol, sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD);
-      pushBox(ep.x - cy * 0.14, ent.y + 1.04 + bob, ep.z + sy * 0.14, 0.1, 0.09, 0.08, ent.yaw, eyeCol, sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD);
-    }
-
-    function drawArmCard(ctx, x, y, w, h, tilt, skinRgb, sleeveRgb, is2D) {
-      ctx.save();
-      ctx.translate(x, y); ctx.rotate(tilt);
-      if (is2D) {
-        ctx.fillStyle = `rgb(${skinRgb[0]},${skinRgb[1]},${skinRgb[2]})`;
-        ctx.fillRect(-w * 0.5, -h, w, h);
-        ctx.fillStyle = `rgb(${sleeveRgb[0]},${sleeveRgb[1]},${sleeveRgb[2]})`;
-        ctx.fillRect(-w * 0.5, -h * 0.34, w, h * 0.24);
-        ctx.lineWidth = 3; ctx.strokeStyle = '#0f172a';
-        ctx.strokeRect(-w * 0.5, -h, w, h);
-      } else {
-        ctx.fillStyle = `rgb(${Math.round(skinRgb[0] * 0.72)},${Math.round(skinRgb[1] * 0.72)},${Math.round(skinRgb[2] * 0.72)})`;
-        ctx.fillRect(-w * 0.5, -h, w * 0.42, h);
-        ctx.fillStyle = `rgb(${skinRgb[0]},${skinRgb[1]},${skinRgb[2]})`;
-        ctx.fillRect(-w * 0.08, -h, w * 0.58, h);
-        ctx.fillStyle = `rgb(${sleeveRgb[0]},${sleeveRgb[1]},${sleeveRgb[2]})`;
-        ctx.fillRect(-w * 0.5, -h * 0.32, w, h * 0.22);
-      }
-      ctx.restore();
-    }
-
-    function renderThreeArms(ctx, w, h, is2D) {
-      const unit = Math.min(w, h);
-      const bobY = Math.sin(player.armSwing) * unit * 0.018;
-      const recoilY = player.armRecoil * unit * 0.085;
-      const lagX = Math.max(-24, Math.min(24, (player.yaw - player.armLagYaw) * 140));
-      const lagY = Math.max(-20, Math.min(20, (player.pitch - player.armLagPitch) * 110));
-      const armW = unit * 0.145, armH = unit * 0.42;
-      const skin = [235, 184, 152], cuff = [30, 41, 59];
-
-      drawArmCard(ctx, w * 0.18 + lagX * 0.6, h + unit * 0.06 + bobY + lagY, armW, armH, 0.22, skin, cuff, is2D);
-      drawArmCard(ctx, w * 0.5 + lagX, h + unit * 0.04 + bobY * 1.2 + recoilY + lagY, armW * 0.82, armH * (1.06 - player.armRecoil * 0.16), lagX * 0.004, [224, 168, 138], [190, 24, 93], is2D);
-      const rx = w * 0.82 + lagX * 0.6, ry = h + unit * 0.06 - bobY + recoilY * 0.8 + lagY;
-      drawArmCard(ctx, rx, ry, armW, armH, -0.22 - player.armRecoil * 0.45, skin, cuff, is2D);
-    }
-
-    // =========================================================================
-    // 10. Frame Renderer & Resilient Loop
-    // =========================================================================
-    let lastTime = performance.now();
-    let physAcc = 0, mobAcc = 0, fpsSmooth = 60, uiAcc = 0;
-    const fpsEl = document.getElementById('fpsLabel');
-    const scaleEl = document.getElementById('scaleLabel');
-    const facesEl = document.getElementById('facesLabel');
-
-    function renderFrame(dt) {
-      worldClock += dt;
-      const frameMs = dt * 1000;
-      const instFps = dt > 0.0001 ? 1 / dt : 60;
-      fpsSmooth += (instFps - fpsSmooth) * 0.12;
-
-      const q = QUALITY_PRESETS[settings.quality] || QUALITY_PRESETS.med;
-      const chunkRad = settings.emergencyOpt
-        ? Math.min(5, Math.max(3, settings.renderChunks))
-        : Math.max(3, Math.min(18, settings.renderChunks));
-      const detailRad = Math.min(chunkRad, CONFIG.DETAIL_CHUNK_RADIUS);
-      const effectiveMaxFaces = settings.emergencyOpt ? Math.min(q.maxFaces, 2000) : Math.min(MAX_QUEUE - 500, q.maxFaces + Math.max(0, chunkRad - 6) * 180);
-
-      if (settings.dprMode === 'auto') {
-        if (frameMs > 22 || fpsSmooth < 44) settings.dynScale = Math.max(0.5, settings.dynScale - 0.05);
-        else if (frameMs < 15 && fpsSmooth > 55) settings.dynScale = Math.min(q.scaleCap, settings.dynScale + 0.025);
-      } else {
-        settings.dynScale = parseFloat(settings.dprMode) || 0.75;
-      }
-      const effScale = Math.min(q.scaleCap, Math.max(0.5, settings.dynScale));
-
-      const dpr = Math.min(window.devicePixelRatio || 1, settings.emergencyOpt ? 1.15 : 1.45);
-      const vv = window.visualViewport;
-      const rect = canvas.getBoundingClientRect();
-      const cssW = Math.max(240, rect.width || canvas.clientWidth || (vv && vv.width) || window.innerWidth || 360);
-      const cssH = Math.max(240, rect.height || canvas.clientHeight || (vv && vv.height) || window.innerHeight || 640);
-      const tw = Math.max(320, Math.round(cssW * dpr * effScale));
-      const th = Math.max(320, Math.round(cssH * dpr * effScale));
-      if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
-
-      const w = canvas.width, h = canvas.height, halfW = w * 0.5, halfH = h * 0.5;
-      const rawAspect = w / Math.max(1, h);
-      const aspect = Math.max(0.45, Math.min(2.4, rawAspect));
-      const isPortrait = rawAspect < 1.0;
-
-      ctx.drawImage(getCachedSkyBackdrop(w, h, settings.skyMode, player.yaw, player.pitch), 0, 0);
-
-      recenterCamera();
-      const fovRad = (settings.fovDeg * Math.PI) / 180;
-      const portraitFovScale = isPortrait ? Math.min(1.38, 1 / Math.sqrt(aspect)) : 1.0;
-      const focal = (halfW / Math.tan(fovRad * 0.5)) * (isPortrait ? (aspect / portraitFovScale) : 1.0);
-
-      const camX = player.x, camY = player.y + CONFIG.EYE_HEIGHT - player.squash * 0.6, camZ = player.z;
-      const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
-      const sinP = Math.sin(player.pitch), cosP = Math.cos(player.pitch);
-      const fwdX = sinY * cosP, fwdZ = cosY * cosP;
-      const rightX = cosY, rightZ = -sinY;
-
-      const size = CONFIG.CHUNK_SIZE;
-      const pcx = Math.floor(camX / size), pcz = Math.floor(camZ / size);
-      const maxD = chunkRad * size;
-
-      const genBudget = settings.emergencyOpt ? 1 : (chunkRad > 12 ? 4 : 2);
-      const meshBudget = settings.emergencyOpt ? 1 : (chunkRad > 12 ? 4 : 2);
-      let genLeft = genBudget, meshLeft = meshBudget;
-      const visibleEntries = [];
-
-      for (let dz = -chunkRad; dz <= chunkRad; dz++) {
-        for (let dx = -chunkRad; dx <= chunkRad; dx++) {
-          if (dx * dx + dz * dz > chunkRad * chunkRad + 2) continue;
-          const cx = pcx + dx, cz = pcz + dz;
-          const isDetailTier = Math.max(Math.abs(dx), Math.abs(dz)) <= detailRad;
-          if (isDetailTier) {
-            let ch = chunks.get(`${cx},${cz}`);
-            if ((!ch || !ch.data) && genLeft > 0) { ch = ensureChunkData(cx, cz); genLeft--; }
-            if (!ch) continue;
-            const tier = ch.data ? 0 : 1;
-            if (ch.lastTier !== tier) { ch.lastTier = tier; if (tier === 0) ch.detailDirty = true; else ch.lodDirty = true; }
-            if (ch.data && ch.detailDirty && meshLeft > 0) { rebuildChunkDetailFaces(ch); meshLeft--; }
-            if (ch.spawnProgress < 1 && worldClock > ch.spawnTime) {
-              ch.spawnProgress = Math.min(1, (worldClock - ch.spawnTime) / CONFIG.CHUNK_SPAWN_DUR);
+              for (let s = 0; s < sides.length; s++) {
+                const side = sides[s];
+                if (getBlock(wx + side.nx, y, wz + side.nz) === AIR) {
+                  faces.push({
+                    v: [
+                      [wx + side.c[0][0], y + side.c[0][1], wz + side.c[0][2]],
+                      [wx + side.c[1][0], y + side.c[1][1], wz + side.c[1][2]],
+                      [wx + side.c[2][0], y + side.c[2][1], wz + side.c[2][2]],
+                      [wx + side.c[3][0], y + side.c[3][1], wz + side.c[3][2]]
+                    ],
+                    r: Math.min(255, Math.round(rgb[0] * side.shade)),
+                    g: Math.min(255, Math.round(rgb[1] * side.shade)),
+                    b: Math.min(255, Math.round(rgb[2] * side.shade)),
+                    edge
+                  });
+                }
+              }
             }
-            visibleEntries.push({ ch, tier });
+          }
+        }
+        chunk.mesh = faces;
+        chunk.dirty = false;
+      }
+
+      function syncChunksAroundPlayer() {
+        const rd = Math.max(2, Math.min(8, Number(settings.renderDist) || 4));
+        const pcx = Math.floor(player.x / CHUNK_SIZE);
+        const pcz = Math.floor(player.z / CHUNK_SIZE);
+
+        let generatedThisTick = 0;
+        const maxGenPerTick = chunks.size === 0 ? 64 : 2;
+        const pendingCoords = [];
+        for (let dz = -rd; dz <= rd; dz++) {
+          for (let dx = -rd; dx <= rd; dx++) {
+            const dSq = dx * dx + dz * dz;
+            if (dSq <= rd * rd + 1) {
+              const key = chunkKey(pcx + dx, pcz + dz);
+              const existing = chunks.get(key);
+              if (!existing) {
+                pendingCoords.push({ cx: pcx + dx, cz: pcz + dz, dSq });
+              } else if (existing.dirty || !existing.mesh) {
+                buildChunkMesh(existing);
+              }
+            }
+          }
+        }
+        pendingCoords.sort((a, b) => a.dSq - b.dSq);
+        for (let i = 0; i < pendingCoords.length && generatedThisTick < maxGenPerTick; i++) {
+          const p = pendingCoords[i];
+          const ch = generateChunk(p.cx, p.cz);
+          if (ch.dirty || !ch.mesh) buildChunkMesh(ch);
+          generatedThisTick++;
+        }
+
+        const maxKeepSq = (rd + 2) * (rd + 2);
+        for (const [key, ch] of chunks.entries()) {
+          const ddx = ch.cx - pcx;
+          const ddz = ch.cz - pcz;
+          if (ddx * ddx + ddz * ddz > maxKeepSq) {
+            chunks.delete(key);
+          }
+        }
+      }
+
+      // =========================================================================
+      // 5. Mobs (Chickens, Cows, Pigs, Dancers), Event-Only 3D Horror Swarm & AI Bots
+      // =========================================================================
+      function createEntity(kind, x, z) {
+        const y = terrainHeight(x, z) + 0.5;
+        const botNames = ['Alex', 'Voxy', 'Nova', 'Zed'];
+        const bIdx = nextEntityId % botNames.length;
+        return {
+          id: nextEntityId++,
+          kind,
+          name: kind === 'bot' ? botNames[bIdx] : '',
+          chat: '',
+          chatTimer: 0,
+          x, y, z,
+          vx: 0, vy: 0, vz: 0,
+          yaw: Math.random() * Math.PI * 2,
+          aiTimer: 1 + Math.random() * 2,
+          phase: Math.random() * Math.PI * 2,
+          windupTimer: 0,
+          lungeTimer: 0,
+          attackCooldown: 0
+        };
+      }
+
+      function ensureHorrorSwarmPack(count) {
+        if (!isHorrorSwarmEventActive() || !isSurvivalMode()) {
+          clearHorrorMobs();
+          return;
+        }
+        const existing = entities.filter((e) => e.kind === 'horror').length;
+        const toAdd = Math.max(0, Math.min(4, count) - existing);
+        for (let i = 0; i < toAdd; i++) {
+          const angle = (i / Math.max(1, toAdd)) * Math.PI * 2 + Math.random() * 0.6;
+          const dist = 14 + Math.random() * 8;
+          entities.push(createEntity('horror', player.x + Math.cos(angle) * dist, player.z + Math.sin(angle) * dist));
+        }
+      }
+
+      function populateEntities() {
+        if (!isHorrorSwarmEventActive() || !isSurvivalMode()) {
+          clearHorrorMobs();
+        }
+
+        const rd = Math.max(2, Math.min(8, Number(settings.renderDist) || 4));
+        const viewRadius = rd * CHUNK_SIZE + 14;
+        const despawnDist = Math.max(58, rd * CHUNK_SIZE + 24);
+        const despawnDistSq = despawnDist * despawnDist;
+
+        const targetCount = Math.min(54, 24 + rd * 4);
+        while (entities.length < targetCount) {
+          const angle = Math.random() * Math.PI * 2;
+          const minSpawn = Math.min(10, viewRadius * 0.25);
+          const dist = minSpawn + Math.random() * Math.max(18, viewRadius - minSpawn);
+          const x = player.x + Math.cos(angle) * dist;
+          const z = player.z + Math.sin(angle) * dist;
+          let kind = 'chicken';
+          if (entities.filter((e) => e.kind === 'bot').length < 5) kind = 'bot';
+          else {
+            const r = Math.random();
+            if (r < 0.26) kind = 'chicken';
+            else if (r < 0.50) kind = 'cow';
+            else if (r < 0.72) kind = 'pig';
+            else kind = 'dancer';
+          }
+          entities.push(createEntity(kind, x, z));
+        }
+
+        for (let i = entities.length - 1; i >= 0; i--) {
+          const e = entities[i];
+          const dx = e.x - player.x;
+          const dz = e.z - player.z;
+          if (dx * dx + dz * dz > despawnDistSq) {
+            entities.splice(i, 1);
+          }
+        }
+      }
+
+      function spawnParticles(x, y, z, color, count) {
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x, y, z,
+            vx: (Math.random() - 0.5) * 4.5,
+            vy: 1.5 + Math.random() * 3.5,
+            vz: (Math.random() - 0.5) * 4.5,
+            life: 0.45 + Math.random() * 0.35,
+            color
+          });
+        }
+      }
+
+      // =========================================================================
+      // 6. Collision, Edge-Slide, Mantle Assist, Raycast & Player Actions
+      // =========================================================================
+      const PLAYER_RADIUS = 0.28;
+      const CORNER_EPS = 0.04;
+      const PLAYER_HEIGHT = 1.75;
+      const EYE_HEIGHT = 1.65;
+      const STEP_HEIGHT = 0.65;
+
+      function isSolidBlock(id) {
+        return id !== AIR && id !== WATER;
+      }
+
+      function collidesAt(px, py, pz, radius, height) {
+        const r = (radius || PLAYER_RADIUS) - CORNER_EPS;
+        const h = height || PLAYER_HEIGHT;
+        const minX = Math.floor(px - r);
+        const maxX = Math.floor(px + r);
+        const minZ = Math.floor(pz - r);
+        const maxZ = Math.floor(pz + r);
+        const minY = Math.floor(py + 0.04);
+        const maxY = Math.floor(py + h - 0.04);
+
+        for (let y = minY; y <= maxY; y++) {
+          for (let z = minZ; z <= maxZ; z++) {
+            for (let x = minX; x <= maxX; x++) {
+              if (isSolidBlock(getBlock(x, y, z))) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function resolveHorizontalCollision(moveX, moveZ, allowStepUp) {
+        if (Math.abs(moveX) > 1e-6) {
+          const stepsX = Math.max(1, Math.ceil(Math.abs(moveX) / 0.16));
+          const subX = moveX / stepsX;
+          for (let s = 0; s < stepsX; s++) {
+            const candX = player.x + subX;
+            if (!collidesAt(candX, player.y, player.z)) {
+              player.x = candX;
+            } else if (allowStepUp && !collidesAt(candX, player.y + STEP_HEIGHT, player.z)) {
+              player.x = candX;
+              player.y = Math.max(player.y, Math.floor(player.y + STEP_HEIGHT));
+            } else {
+              const nudge = PLAYER_RADIUS * 0.65;
+              if (!collidesAt(candX, player.y, player.z + nudge)) {
+                player.x = candX;
+                player.z += nudge * 0.45;
+              } else if (!collidesAt(candX, player.y, player.z - nudge)) {
+                player.x = candX;
+                player.z -= nudge * 0.45;
+              } else {
+                player.vx = 0;
+                break;
+              }
+            }
+          }
+        }
+
+        if (Math.abs(moveZ) > 1e-6) {
+          const stepsZ = Math.max(1, Math.ceil(Math.abs(moveZ) / 0.16));
+          const subZ = moveZ / stepsZ;
+          for (let s = 0; s < stepsZ; s++) {
+            const candZ = player.z + subZ;
+            if (!collidesAt(player.x, player.y, candZ)) {
+              player.z = candZ;
+            } else if (allowStepUp && !collidesAt(player.x, player.y + STEP_HEIGHT, candZ)) {
+              player.z = candZ;
+              player.y = Math.max(player.y, Math.floor(player.y + STEP_HEIGHT));
+            } else {
+              const nudge = PLAYER_RADIUS * 0.65;
+              if (!collidesAt(player.x + nudge, player.y, candZ)) {
+                player.z = candZ;
+                player.x += nudge * 0.45;
+              } else if (!collidesAt(player.x - nudge, player.y, candZ)) {
+                player.z = candZ;
+                player.x -= nudge * 0.45;
+              } else {
+                player.vz = 0;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      function getSupportSurfaceY(px, py, pz, radius) {
+        const r = (radius || PLAYER_RADIUS) - CORNER_EPS;
+        const minX = Math.floor(px - r);
+        const maxX = Math.floor(px + r);
+        const minZ = Math.floor(pz - r);
+        const maxZ = Math.floor(pz + r);
+        const checkTop = Math.floor(py + 0.08);
+        const checkBot = Math.max(0, Math.floor(py - 1.2));
+        let highestTop = -Infinity;
+
+        for (let y = checkTop; y >= checkBot; y--) {
+          for (let z = minZ; z <= maxZ; z++) {
+            for (let x = minX; x <= maxX; x++) {
+              if (isSolidBlock(getBlock(x, y, z))) {
+                const top = y + 1.0;
+                if (top > highestTop) highestTop = top;
+              }
+            }
+          }
+          if (highestTop > -Infinity) break;
+        }
+        return highestTop;
+      }
+
+      function hasAdjacentWallLedge(dirX, dirZ) {
+        const probeDist = PLAYER_RADIUS + 0.34;
+        const px = player.x + dirX * probeDist;
+        const pz = player.z + dirZ * probeDist;
+        const footY = Math.floor(player.y + 0.1);
+        const lowBlocked = isSolidBlock(getBlock(px, footY, pz)) || isSolidBlock(getBlock(px, footY + 1, pz));
+        if (!lowBlocked) return false;
+        const headClear =
+          !collidesAt(player.x, player.y + 1.15, player.z) &&
+          !collidesAt(px, player.y + 2.05, pz);
+        return headClear;
+      }
+
+      function getLookDir() {
+        const cp = Math.cos(player.pitch);
+        return {
+          x: Math.sin(player.yaw) * cp,
+          y: Math.sin(player.pitch),
+          z: Math.cos(player.yaw) * cp
+        };
+      }
+
+      function raycastBlock(maxDist) {
+        const dir = getLookDir();
+        const ox = player.x;
+        const oy = player.y + EYE_HEIGHT;
+        const oz = player.z;
+        const step = 0.15;
+        for (let d = 0.4; d <= maxDist; d += step) {
+          const x = Math.floor(ox + dir.x * d);
+          const y = Math.floor(oy + dir.y * d);
+          const z = Math.floor(oz + dir.z * d);
+          const id = getBlock(x, y, z);
+          if (id !== AIR && id !== WATER) {
+            return { x, y, z, id };
+          }
+        }
+        return null;
+      }
+
+      function hasLineOfSight(tx, ty, tz) {
+        const ox = player.x;
+        const oy = player.y + EYE_HEIGHT;
+        const oz = player.z;
+        const dx = tx - ox;
+        const dy = ty - oy;
+        const dz = tz - oz;
+        const dist = Math.hypot(dx, dy, dz);
+        if (dist < 1.2) return true;
+        const steps = Math.min(20, Math.ceil(dist / 1.0));
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          if (isSolidBlock(getBlock(ox + dx * t, oy + dy * t, oz + dz * t))) return false;
+        }
+        return true;
+      }
+
+      function doBreak() {
+        if (player.dead) return;
+        player.middleSwing = 1.0;
+        const hit = raycastBlock(6.5);
+        if (hit && hit.id !== BEDROCK) {
+          setBlock(hit.x, hit.y, hit.z, AIR);
+          spawnParticles(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, '#cbd5e1', 8);
+          playSfx(210, 0.08, 'square', 0.06);
+          player.score += 5;
+          advanceObjective('break', 1);
+          updateHud();
+        } else {
+          showToast('Aim at a block to break');
+        }
+      }
+
+      function doSplash() {
+        if (player.dead) return;
+        player.middleSplash = 1.0;
+        spawnParticles(player.x, player.y + 1.0, player.z, '#38bdf8', 14);
+        playSfx(480, 0.14, 'sine', 0.07);
+        advanceObjective('splash', 1);
+      }
+
+      function doPet() {
+        if (player.dead) return;
+        player.middlePet = 1.0;
+        let closest = null;
+        let best = 6.0;
+        for (const e of entities) {
+          const d = Math.hypot(e.x - player.x, e.z - player.z);
+          if (d < best) {
+            best = d;
+            closest = e;
+          }
+        }
+        if (!closest) {
+          showToast('No mob nearby to pet');
+          return;
+        }
+        spawnParticles(closest.x, closest.y + 1.1, closest.z, '#f472b6', 10);
+        playSfx(740, 0.12, 'triangle', 0.06);
+
+        if (objective.type === 'pet') {
+          if (pettedForObjective.has(closest.id)) {
+            showToast('Already petted! Find another mob');
           } else {
-            let ch = chunks.get(`${cx},${cz}`);
-            if (!ch && meshLeft > 0) { ch = ensureLodChunk(cx, cz); meshLeft--; }
-            else if (ch && ch.lodDirty && meshLeft > 0) { rebuildChunkLodFaces(ch); meshLeft--; }
-            if (!ch) continue;
-            if (ch.lastTier !== 1) { ch.lastTier = 1; ch.lodDirty = true; }
-            if (ch.spawnProgress < 1 && worldClock > ch.spawnTime) {
-              ch.spawnProgress = Math.min(1, (worldClock - ch.spawnTime) / CONFIG.CHUNK_SPAWN_DUR);
-            }
-            visibleEntries.push({ ch, tier: 1 });
+            pettedForObjective.add(closest.id);
+            player.score += 10;
+            advanceObjective('pet', 1);
           }
+        } else {
+          player.score += 5;
+          updateHud();
+          showToast('Petted ' + (closest.name || closest.kind) + '!');
         }
       }
 
-      visibleEntries.sort((a, b) => {
-        const da = ((a.ch.cx + 0.5) * size - camX) * fwdX + ((a.ch.cz + 0.5) * size - camZ) * fwdZ;
-        const db = ((b.ch.cx + 0.5) * size - camX) * fwdX + ((b.ch.cz + 0.5) * size - camZ) * fwdZ;
-        return db - da;
+      function requestJump() {
+        if (player.dead) return;
+        ensureAudio();
+        player.jumpBufferTimer = 0.16;
+      }
+
+      function tryConsumeJumpBuffer(dirX, dirZ) {
+        if (player.dead || player.jumpBufferTimer <= 0) return;
+        const canGroundJump = player.onGround || player.coyoteTimer > 0;
+        const hasWallAssist = !canGroundJump && player.vy > -4.5 && hasAdjacentWallLedge(dirX || 0, dirZ || 0);
+        if (!canGroundJump && !hasWallAssist) return;
+
+        const lowGrav = activeEvent && activeEvent.name === 'Low Gravity Jump';
+        const baseJump = lowGrav ? 12.2 : 9.4;
+        player.vy = hasWallAssist ? Math.max(player.vy, baseJump * 0.94) : baseJump;
+        if (hasWallAssist) {
+          player.vx += (dirX || 0) * 3.1;
+          player.vz += (dirZ || 0) * 3.1;
+        }
+        player.onGround = false;
+        player.coyoteTimer = 0;
+        player.jumpBufferTimer = 0;
+        playSfx(hasWallAssist ? 420 : 340, 0.08, 'square', 0.04);
+      }
+
+      // =========================================================================
+      // 7. Multi-Touch & Pointer Controls (Independent Joystick, Look & Jump)
+      // =========================================================================
+      const joyBase = document.getElementById('joystickBase');
+      const joyKnob = document.getElementById('joystickKnob');
+      let joyTouchId = null;
+      let joyVec = { x: 0, y: 0 };
+
+      let lookTouchId = null;
+      let lastLookX = 0;
+      let lastLookY = 0;
+
+      function updateJoystick(clientX, clientY) {
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const maxR = Math.max(12, rect.width * 0.42);
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyVec.x = dx / maxR;
+        joyVec.y = dy / maxR;
+      }
+
+      function resetJoystick() {
+        joyTouchId = null;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      }
+
+      function isHudTarget(target) {
+        return Boolean(target && target.closest && target.closest('.hud-top, .hud-bottom, .menu-drawer, #deathOverlay'));
+      }
+
+      window.addEventListener('touchstart', (e) => {
+        ensureAudio();
+        for (const t of e.changedTouches) {
+          if (joyBase.contains(t.target) && joyTouchId === null) {
+            joyTouchId = t.identifier;
+            updateJoystick(t.clientX, t.clientY);
+          } else if (!isHudTarget(t.target) && lookTouchId === null) {
+            lookTouchId = t.identifier;
+            lastLookX = t.clientX;
+            lastLookY = t.clientY;
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === joyTouchId) {
+            updateJoystick(t.clientX, t.clientY);
+          } else if (t.identifier === lookTouchId) {
+            const dx = t.clientX - lastLookX;
+            const dy = t.clientY - lastLookY;
+            lastLookX = t.clientX;
+            lastLookY = t.clientY;
+
+            const sensRaw = Number(settings.sensitivity);
+            const sens = 0.0065 * (Number.isFinite(sensRaw) ? sensRaw : 1.0);
+
+            // Natural horizontal yaw; inverted vertical pitch (drag up -> look up)
+            const nextYaw = player.yaw + dx * sens;
+            const nextPitch = player.pitch - dy * sens;
+            if (Number.isFinite(nextYaw)) player.yaw = nextYaw;
+            if (Number.isFinite(nextPitch)) {
+              player.pitch = Math.max(-1.35, Math.min(1.35, nextPitch));
+            }
+          }
+        }
+      }, { passive: true });
+
+      function endTouch(e) {
+        for (const t of e.changedTouches) {
+          if (t.identifier === joyTouchId) resetJoystick();
+          if (t.identifier === lookTouchId) lookTouchId = null;
+        }
+      }
+      window.addEventListener('touchend', endTouch, { passive: true });
+      window.addEventListener('touchcancel', endTouch, { passive: true });
+
+      const keys = {};
+      window.addEventListener('keydown', (e) => {
+        keys[e.code] = true;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          requestJump();
+        }
+      });
+      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+      // =========================================================================
+      // 8. Menu & Settings Wiring
+      // =========================================================================
+      const selGameMode = document.getElementById('selGameMode');
+      const selQuality = document.getElementById('selQuality');
+      const rngRenderDist = document.getElementById('rngRenderDist');
+      const rngFov = document.getElementById('rngFov');
+      const rngSens = document.getElementById('rngSens');
+
+      function syncMenuUI() {
+        selGameMode.value = settings.gameMode;
+        selQuality.value = settings.quality;
+        rngRenderDist.value = String(settings.renderDist);
+        rngFov.value = String(settings.fov);
+        rngSens.value = String(settings.sensitivity);
+
+        document.getElementById('modeBadge').textContent = isSurvivalMode() ? 'SURVIVAL' : 'CREATIVE';
+        document.getElementById('valQuality').textContent = settings.quality[0].toUpperCase() + settings.quality.slice(1);
+        document.getElementById('valRenderDist').textContent = settings.renderDist + ' ch';
+        document.getElementById('valFov').textContent = settings.fov + '°';
+        document.getElementById('valSens').textContent = Number(settings.sensitivity).toFixed(1) + 'x';
+        btnSky.textContent = 'SKY: ' + settings.sky;
+
+        ['DAY', 'SUNSET', 'NIGHT', 'NEON'].forEach((s) => {
+          const el = document.getElementById('sky' + s[0] + s.slice(1).toLowerCase());
+          if (el) el.classList.toggle('active', settings.sky === s);
+        });
+
+        const tSfx = document.getElementById('toggleSfx');
+        const tMus = document.getElementById('toggleMusic');
+        const tAi = document.getElementById('toggleAiTags');
+        const tEv = document.getElementById('toggleAutoEvents');
+        const btnSurv = document.getElementById('btnTriggerSurvival');
+
+        tSfx.textContent = 'SFX: ' + (settings.sfx ? 'ON' : 'OFF');
+        tSfx.classList.toggle('active', settings.sfx);
+        tMus.textContent = 'MUSIC: ' + (settings.music ? 'ON' : 'OFF');
+        tMus.classList.toggle('active', settings.music);
+        tAi.textContent = 'AI TAGS: ' + (settings.aiTags ? 'ON' : 'OFF');
+        tAi.classList.toggle('active', settings.aiTags);
+        tEv.textContent = 'AUTO EVENTS: ' + (settings.autoEvents ? 'ON' : 'OFF');
+        tEv.classList.toggle('active', settings.autoEvents);
+
+        btnSurv.classList.toggle('disabled', !isSurvivalMode());
+        btnAudio.style.opacity = (settings.sfx || settings.music) ? '1' : '0.45';
+        updateHud();
+      }
+
+      document.getElementById('btnMenu').addEventListener('click', () => menuDrawer.classList.toggle('open'));
+      document.getElementById('btnQuickRespawn').addEventListener('click', respawnPlayer);
+      document.getElementById('btnRespawnMenu').addEventListener('click', () => {
+        respawnPlayer();
+        menuDrawer.classList.remove('open');
+      });
+      document.getElementById('btnRespawnNow').addEventListener('click', respawnPlayer);
+
+      btnSky.addEventListener('click', () => {
+        const order = ['DAY', 'SUNSET', 'NIGHT', 'NEON'];
+        settings.sky = order[(order.indexOf(settings.sky) + 1) % order.length];
+        saveSettings();
+        syncMenuUI();
       });
 
-      qLen = 0;
-      const targetHit = raycastBlock(6.5);
+      btnAudio.addEventListener('click', () => {
+        const next = !(settings.sfx || settings.music);
+        settings.sfx = next;
+        settings.music = next;
+        if (next) ensureAudio();
+        saveSettings();
+        syncMenuUI();
+      });
 
-      for (let c = 0; c < visibleEntries.length; c++) {
-        const { ch, tier } = visibleEntries[c];
-        const isLod = tier === 1;
-        const fc = isLod ? ch.lodFaceCount : ch.faceCount;
-        const pos = isLod ? ch.lodPos : ch.pos;
-        const meta = isLod ? ch.lodMeta : ch.meta;
-        const ctr = isLod ? ch.lodCenter : ch.center;
-        if (!fc || !pos || !meta || !ctr) continue;
-
-        const chCenterX = (ch.cx + 0.5) * size, chCenterZ = (ch.cz + 0.5) * size;
-        const chDx = chCenterX - camX, chDz = chCenterZ - camZ;
-        const chPlanar = chDx * fwdX + chDz * fwdZ;
-        const chLateral = Math.abs(chDx * rightX + chDz * rightZ);
-        const chDist = Math.hypot(chDx, chDz);
-        const chunkRadius = Math.max(size * 1.45, 24);
-        if (chPlanar > maxD + chunkRadius || chDist > maxD + chunkRadius * 1.2) continue;
-        if (!isPortrait && chDist > chunkRadius && chPlanar < -chunkRadius && chLateral > Math.abs(chPlanar) * 1.6 + chunkRadius) continue;
-
-        const p = ch.spawnProgress;
-        const riseOffset = (1 - p) * -2.0;
-        const minArea = isLod ? 6.0 : CONFIG.MIN_FACE_AREA_PX;
-        const step = (isLod && chPlanar > maxD * 0.72) ? 2 : 1;
-
-        for (let f = 0; f < fc; f += step) {
-          if (qLen >= MAX_QUEUE) break;
-          const ci = f * 3;
-          const dx = ctr[ci] - camX, dy = ctr[ci + 1] - camY, dz = ctr[ci + 2] - camZ;
-          const planarZ = dx * fwdX + dz * fwdZ;
-          const distSq = dx * dx + dy * dy + dz * dz;
-          if (planarZ > maxD + 3.0 || distSq < 0.01) continue;
-
-          const blockId = meta[ci], face = meta[ci + 1], aoByte = meta[ci + 2];
-          const fn = FACE_NORMALS[face];
-          const ndot = fn[0] * dx + fn[1] * dy + fn[2] * dz;
-          const isBottomFace = face === 1;
-          if (!isBottomFace && ndot > 0.96 && distSq > 16.0 && player.pitch > -0.35) continue;
-          if (isBottomFace && player.pitch > -0.15 && distSq > 24.0) continue;
-
-          const pi = f * 12;
-          for (let v = 0; v < 4; v++) {
-            const vx = pos[pi + v * 3] - camX;
-            const vy = pos[pi + v * 3 + 1] - camY + riseOffset;
-            const vz = pos[pi + v * 3 + 2] - camZ;
-            const rx = vx * cosY - vz * sinY, rz = vx * sinY + vz * cosY;
-            clipA[v * 3] = rx;
-            clipA[v * 3 + 1] = vy * cosP - rz * sinP;
-            clipA[v * 3 + 2] = vy * sinP + rz * cosP;
+      selGameMode.addEventListener('change', (e) => {
+        settings.gameMode = e.target.value === 'creative' ? 'creative' : 'survival';
+        if (!isSurvivalMode()) {
+          player.hp = player.maxHp;
+          player.dead = false;
+          deathOverlay.classList.remove('open');
+          if (activeEvent && activeEvent.kind === 'survival') {
+            endActiveEvent(false);
+          } else {
+            settings.horrorSwarmActive = false;
+            clearHorrorMobs();
           }
-          pushProjectedFace(blockId, face, aoByte, Math.floor(ctr[ci]), Math.floor(ctr[ci + 1]), Math.floor(ctr[ci + 2]), clipA, 4, focal, halfW, halfH, maxD, null, Math.max(CONFIG.NEAR_PLANE, planarZ), minArea);
+          if (objective.type === 'survive') pickNextObjective();
         }
+        saveSettings();
+        syncMenuUI();
+      });
+
+      selQuality.addEventListener('change', (e) => {
+        settings.quality = e.target.value;
+        resizeCanvas();
+        saveSettings();
+        syncMenuUI();
+      });
+
+      rngRenderDist.addEventListener('input', (e) => {
+        settings.renderDist = Number(e.target.value) || 4;
+        syncChunksAroundPlayer();
+        saveSettings();
+        syncMenuUI();
+      });
+
+      rngFov.addEventListener('input', (e) => {
+        settings.fov = Number(e.target.value) || 74;
+        saveSettings();
+        syncMenuUI();
+      });
+
+      rngSens.addEventListener('input', (e) => {
+        settings.sensitivity = Number(e.target.value) || 1.0;
+        saveSettings();
+        syncMenuUI();
+      });
+
+      ['DAY', 'SUNSET', 'NIGHT', 'NEON'].forEach((preset) => {
+        const el = document.getElementById('sky' + preset[0] + preset.slice(1).toLowerCase());
+        el.addEventListener('click', () => {
+          settings.sky = preset;
+          saveSettings();
+          syncMenuUI();
+        });
+      });
+
+      document.getElementById('toggleSfx').addEventListener('click', () => {
+        settings.sfx = !settings.sfx;
+        if (settings.sfx) ensureAudio();
+        saveSettings();
+        syncMenuUI();
+      });
+      document.getElementById('toggleMusic').addEventListener('click', () => {
+        settings.music = !settings.music;
+        if (settings.music) ensureAudio();
+        saveSettings();
+        syncMenuUI();
+      });
+      document.getElementById('toggleAiTags').addEventListener('click', () => {
+        settings.aiTags = !settings.aiTags;
+        saveSettings();
+        syncMenuUI();
+      });
+      document.getElementById('toggleAutoEvents').addEventListener('click', () => {
+        settings.autoEvents = !settings.autoEvents;
+        saveSettings();
+        syncMenuUI();
+      });
+
+      document.getElementById('btnTriggerFun').addEventListener('click', () => triggerEvent('fun'));
+      document.getElementById('btnTriggerSurvival').addEventListener('click', () => triggerEvent('survival'));
+
+      document.getElementById('btnBreak').addEventListener('click', doBreak);
+      document.getElementById('btnSplash').addEventListener('click', doSplash);
+      document.getElementById('btnPet').addEventListener('click', doPet);
+
+      const btnJump = document.getElementById('btnJump');
+      btnJump.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        requestJump();
+      });
+      btnJump.addEventListener('touchstart', (e) => {
+        e.stopPropagation();
+        requestJump();
+      }, { passive: true });
+
+      let viewW = 1, viewH = 1;
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const scale = QUALITY_SCALE[settings.quality] || 0.56;
+        viewW = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 360);
+        viewH = Math.max(320, window.innerHeight || document.documentElement.clientHeight || 640);
+        canvas.width = Math.max(1, Math.floor(viewW * dpr * scale));
+        canvas.height = Math.max(1, Math.floor(viewH * dpr * scale));
       }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
 
-      const mobCap = settings.emergencyOpt ? 6 : q.mobCap;
-      for (let i = 0, drawn = 0; i < entities.length && drawn < mobCap; i++) {
-        const ent = entities[i];
-        const planarZ = (ent.x - camX) * fwdX + (ent.z - camZ) * fwdZ;
-        if (planarZ > Math.min(maxD, 96) || planarZ < -4) continue;
-        pushMobRig(ent, sinY, cosY, sinP, cosP, camX, camY, camZ, focal, halfW, halfH, maxD);
-        drawn++;
-      }
+      // =========================================================================
+      // 9. Software Rasterizer: World-Space 3D OBB Entities, Caches & FOV Arms
+      // =========================================================================
+      const queue = [];
+      const tagQueue = [];
 
-      bucketHead.fill(-1);
-      for (let i = 0; i < qLen; i++) {
-        const b = qBucket[i];
-        bucketNext[i] = bucketHead[b];
-        bucketHead[b] = i;
-      }
-      let orderLen = 0;
-      for (let b = 255; b >= 0; b--) {
-        let cur = bucketHead[b];
-        while (cur !== -1) { sortOrder[orderLen++] = cur; cur = bucketNext[cur]; }
-      }
+      // Normalized directional light vector (sun from upper-right-front)
+      const SUN_DIR = (() => {
+        const lx = 0.52, ly = 0.74, lz = 0.42;
+        const len = Math.hypot(lx, ly, lz) || 1;
+        return { x: lx / len, y: ly / len, z: lz / len };
+      })();
 
-      const drawCount = orderLen < effectiveMaxFaces ? orderLen : effectiveMaxFaces;
-      const startIdx = Math.max(0, orderLen - drawCount);
-
-      if (drawCount === 0) {
-        const horizonY = Math.max(h * 0.36, Math.min(h * 0.72, halfH + Math.sin(player.pitch) * focal * 0.22));
-        const groundGrad = ctx.createLinearGradient(0, horizonY, 0, h);
-        groundGrad.addColorStop(0, settings.skyMode === 'scary' ? '#4c1d95' : '#4ade80');
-        groundGrad.addColorStop(0.35, settings.skyMode === 'scary' ? '#3b0764' : '#22c55e');
-        groundGrad.addColorStop(1, '#14532d');
-        ctx.fillStyle = groundGrad;
-        ctx.fillRect(0, horizonY, w, h - horizonY);
-        const segW = w / 12;
-        ctx.fillStyle = settings.skyMode === 'scary' ? 'rgba(88,28,135,0.75)' : 'rgba(21,128,61,0.72)';
-        for (let s = 0; s < 12; s++) {
-          const rh = (0.5 + 0.5 * Math.sin(s * 1.37 + player.yaw * 2.0)) * (h * 0.08);
-          ctx.fillRect(s * segW, horizonY - rh, segW + 1, rh + 6);
-        }
-      }
-
-      const surfRefY = terrainHeight(Math.floor(camX), Math.floor(camZ));
-      if (player.pitch < -0.05 || camY < surfRefY + 1.0) {
-        const horizonY = Math.max(0, Math.min(h, halfH + Math.sin(player.pitch) * focal * 0.42));
-        if (horizonY < h) {
-          const voidGrad = ctx.createLinearGradient(0, horizonY, 0, h);
-          voidGrad.addColorStop(0, 'rgba(15, 23, 42, 0.35)');
-          voidGrad.addColorStop(0.28, 'rgba(15, 23, 42, 0.86)');
-          voidGrad.addColorStop(1, 'rgba(6, 9, 17, 0.99)');
-          ctx.fillStyle = voidGrad;
-          ctx.fillRect(0, horizonY, w, h - horizonY);
-        }
-      }
-
-      let fogR = 178, fogG = 216, fogB = 246;
-      if (settings.skyMode === 'sunset') { fogR = 235; fogG = 148; fogB = 102; }
-      else if (settings.skyMode === 'night') { fogR = 24; fogG = 34; fogB = 56; }
-      else if (settings.skyMode === 'scary') { fogR = 54; fogG = 28; fogB = 92; }
-
-      for (let i = startIdx; i < orderLen; i++) {
-        const idx = sortOrder[i];
-        if (idx < 0 || idx >= qLen) continue;
-        const n = qVCount[idx];
-        if (n < 3) continue;
-        const pts = qVerts[idx];
-        const blockId = qBlockId[idx], face = qFace[idx], depth = qDepth[idx], col = qColor[idx];
-        const emissive = isEmissive(blockId);
-        const distLinear = Math.min(1, Math.max(0, (depth - maxD * 0.28) / Math.max(1, maxD * 0.72)));
-        const fogT = emissive ? 0 : Math.min(0.94, distLinear * 0.86 * q.fogMul);
-
-        let br, bg, bb;
-        if (col & 0x80000000) { br = (col >>> 16) & 255; bg = (col >>> 8) & 255; bb = col & 255; }
-        else { const rgb = MAT_RGB[blockId] || MAT_RGB[BLOCK.STONE]; br = rgb[0]; bg = rgb[1]; bb = rgb[2]; }
-
-        const mul = (DIR_SHADE[face] || 1) * (qAo[idx] / 255) * (settings.skyMode === 'night' && !emissive ? 0.65 : 1.0) * (1 - fogT);
-        const r = Math.min(255, Math.max(0, Math.round(br * mul + fogR * fogT)));
-        const g = Math.min(255, Math.max(0, Math.round(bg * mul + fogG * fogT)));
-        const b = Math.min(255, Math.max(0, Math.round(bb * mul + fogB * fogT)));
-
-        ctx.beginPath();
-        ctx.moveTo(pts[0], pts[1]);
-        for (let v = 1; v < n; v++) ctx.lineTo(pts[v * 2], pts[v * 2 + 1]);
-        ctx.closePath();
-        ctx.fillStyle = `rgb(${r},${g},${b})`;
-        ctx.fill();
-
-        if (!(col & 0x80000000) && !settings.emergencyOpt && depth < q.texDist && settings.quality !== 'low') {
-          let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
-          for (let v = 0; v < n; v++) {
-            const px = pts[v * 2], py = pts[v * 2 + 1];
-            if (px < minX) minX = px; if (px > maxX) maxX = px;
-            if (py < minY) minY = py; if (py > maxY) maxY = py;
-          }
-          if ((maxX - minX) > 10 && (maxY - minY) > 10) {
-            ctx.save(); ctx.clip(); ctx.globalAlpha = 0.22;
-            ctx.drawImage(tileCache[blockId * 6 + face] || tileCache[BLOCK.STONE * 6 + face], minX, minY, maxX - minX, maxY - minY);
-            ctx.restore();
+      function clipNear(pts, nearZ) {
+        const zMin = nearZ || 0.12;
+        const out = [];
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % pts.length];
+          const aIn = a.z >= zMin;
+          const bIn = b.z >= zMin;
+          if (aIn && bIn) {
+            out.push(b);
+          } else if (aIn && !bIn) {
+            const t = (zMin - a.z) / (b.z - a.z);
+            out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: zMin });
+          } else if (!aIn && bIn) {
+            const t = (zMin - a.z) / (b.z - a.z);
+            out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: zMin });
+            out.push(b);
           }
         }
-        if (targetHit && targetHit.x === qX[idx] && targetHit.y === qY[idx] && targetHit.z === qZ[idx]) {
-          ctx.strokeStyle = 'rgba(254,240,138,0.95)'; ctx.lineWidth = 2; ctx.stroke();
+        return out;
+      }
+
+      function rotPoint3D(v, rx, ry, rz) {
+        let x = v.x, y = v.y, z = v.z;
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const y1 = y * cx - z * sx, z1 = y * sx + z * cx;
+        y = y1; z = z1;
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const x2 = x * cy + z * sy, z2 = -x * sy + z * cy;
+        x = x2; z = z2;
+        const cz = Math.cos(rz), sz = Math.sin(rz);
+        const x3 = x * cz - y * sz, y3 = x * sz + y * cz;
+        return { x: x3, y: y3, z };
+      }
+
+      /**
+       * Pushes a true world-space 3D Oriented Bounding Box (OBB) part into the
+       * shared depth-sorted queue.
+       * - Transforms part corners in entity-local space by local (pitch, roll)
+       *   and entity world-space yaw (NEVER camera yaw), then translates by
+       *   entity world origin (ex, ey, ez).
+       * - Transforms corners into camera space via (camX, camY, camZ, camYaw, camPitch).
+       * - Performs backface culling and per-face directional lighting in world space.
+       */
+      function pushWorldObbPart(
+        ex, ey, ez, entityYaw,
+        lx, ly, lz, sx, sy, sz,
+        partPitch, partRoll,
+        rgb, edge,
+        camX, camY, camZ, cosCamY, sinCamY, cosCamP, sinCamP
+      ) {
+        const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+        const cyE = Math.cos(entityYaw), syE = Math.sin(entityYaw);
+        const pPitch = partPitch || 0;
+        const pRoll = partRoll || 0;
+
+        // World-space center of this part
+        const wcx = ex + lx * cyE + lz * syE;
+        const wcy = ey + ly;
+        const wcz = ez - lx * syE + lz * cyE;
+
+        const localCorners = [
+          [-hx, -hy, -hz], [ hx, -hy, -hz], [ hx,  hy, -hz], [-hx,  hy, -hz],
+          [-hx, -hy,  hz], [ hx, -hy,  hz], [ hx,  hy,  hz], [-hx,  hy,  hz]
+        ];
+
+        const worldCorners = new Array(8);
+        for (let i = 0; i < 8; i++) {
+          const rotLocal = rotPoint3D(
+            { x: localCorners[i][0], y: localCorners[i][1], z: localCorners[i][2] },
+            pPitch, 0, pRoll
+          );
+          const wx = wcx + rotLocal.x * cyE + rotLocal.z * syE;
+          const wy = wcy + rotLocal.y;
+          const wz = wcz - rotLocal.x * syE + rotLocal.z * cyE;
+          worldCorners[i] = { x: wx, y: wy, z: wz };
+        }
+
+        // Quad faces in CCW order when viewed from outside the box
+        const faces = [
+          { idx: [0, 3, 2, 1], nx:  0, ny:  0, nz: -1 }, // back (-Z local)
+          { idx: [4, 5, 6, 7], nx:  0, ny:  0, nz:  1 }, // front (+Z local)
+          { idx: [3, 7, 6, 2], nx:  0, ny:  1, nz:  0 }, // top (+Y local)
+          { idx: [0, 1, 5, 4], nx:  0, ny: -1, nz:  0 }, // bottom (-Y local)
+          { idx: [0, 4, 7, 3], nx: -1, ny:  0, nz:  0 }, // left (-X local)
+          { idx: [1, 2, 6, 5], nx:  1, ny:  0, nz:  0 }  // right (+X local)
+        ];
+
+        for (let f = 0; f < faces.length; f++) {
+          const face = faces[f];
+          const w0 = worldCorners[face.idx[0]];
+          const w1 = worldCorners[face.idx[1]];
+          const w2 = worldCorners[face.idx[2]];
+          const w3 = worldCorners[face.idx[3]];
+
+          // Rotate face normal into world space using entityYaw
+          const wnx = face.nx * cyE + face.nz * syE;
+          const wny = face.ny;
+          const wnz = -face.nx * syE + face.nz * cyE;
+
+          // Backface cull using vector from face center to camera
+          const fcx = (w0.x + w1.x + w2.x + w3.x) * 0.25;
+          const fcy = (w0.y + w1.y + w2.y + w3.y) * 0.25;
+          const fcz = (w0.z + w1.z + w2.z + w3.z) * 0.25;
+          const toCamX = camX - fcx;
+          const toCamY = camY - fcy;
+          const toCamZ = camZ - fcz;
+          if (wnx * toCamX + wny * toCamY + wnz * toCamZ <= 0) continue;
+
+          // Directional lighting + ambient floor
+          const ndotl = Math.max(0, wnx * SUN_DIR.x + wny * SUN_DIR.y + wnz * SUN_DIR.z);
+          const shade = 0.56 + ndotl * 0.52;
+
+          // Transform corners to camera space
+          const pts = new Array(4);
+          let sumZ = 0;
+          const corners = [w0, w1, w2, w3];
+          for (let k = 0; k < 4; k++) {
+            const dx = corners[k].x - camX;
+            const dy = corners[k].y - camY;
+            const dz = corners[k].z - camZ;
+            const rx = dx * cosCamY - dz * sinCamY;
+            const rz0 = dx * sinCamY + dz * cosCamY;
+            const ry = dy * cosCamP - rz0 * sinCamP;
+            const rz = dy * sinCamP + rz0 * cosCamP;
+            pts[k] = { x: rx, y: ry, z: rz };
+            sumZ += rz;
+          }
+          const avgZ = sumZ * 0.25;
+          if (avgZ <= 0.12) continue;
+
+          queue.push({
+            kind: 'poly',
+            pts,
+            avgZ,
+            r: Math.min(255, Math.round(rgb[0] * shade)),
+            g: Math.min(255, Math.round(rgb[1] * shade)),
+            b: Math.min(255, Math.round(rgb[2] * shade)),
+            edge: edge || 'rgba(15, 23, 42, 0.26)'
+          });
         }
       }
 
-      for (const sp of splashes) {
-        const dx = sp.x - camX, dy = sp.y - camY, dz = sp.z - camZ;
-        const rx = dx * cosY - dz * sinY, rz = dx * sinY + dz * cosY;
-        const vz = dy * sinP + rz * cosP;
-        if (vz <= CONFIG.NEAR_PLANE) continue;
-        const vy = dy * cosP - rz * sinP;
-        const alpha = Math.max(0, sp.life / sp.maxLife);
-        ctx.beginPath();
-        ctx.arc(halfW + (rx * focal) / vz, halfH - (vy * focal) / vz, Math.max(2, (sp.radius * focal) / vz), 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${sp.color[0]},${sp.color[1]},${sp.color[2]},${(alpha * 0.92).toFixed(2)})`;
-        ctx.lineWidth = Math.max(2, 5.5 * alpha);
-        ctx.stroke();
-      }
-      for (const dr of droplets) {
-        const dx = dr.x - camX, dy = dr.y - camY, dz = dr.z - camZ;
-        const rx = dx * cosY - dz * sinY, rz = dx * sinY + dz * cosY;
-        const vz = dy * sinP + rz * cosP;
-        if (vz <= CONFIG.NEAR_PLANE) continue;
-        const vy = dy * cosP - rz * sinP;
-        const sz = Math.max(3, (0.18 * focal) / vz);
-        ctx.fillStyle = `rgba(${dr.color[0]},${dr.color[1]},${dr.color[2]},${Math.max(0, dr.life / dr.maxLife).toFixed(2)})`;
-        ctx.fillRect(halfW + (rx * focal) / vz - sz * 0.5, halfH - (vy * focal) / vz - sz * 0.5, sz, sz);
+      let lastFrameTime = performance.now();
+      let fpsAccum = 0, fpsFrames = 0, lastFacesCount = 0;
+      let entitySyncAccum = 0;
+      let chunkSyncAccum = 0;
+
+      function renderFrame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) * 0.001));
+        lastFrameTime = now;
+
+        // Simulation update
+        if (!player.dead) {
+          player.iFrames = Math.max(0, player.iFrames - dt);
+          player.coyoteTimer = player.onGround ? 0.14 : Math.max(0, player.coyoteTimer - dt);
+          player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - dt);
+          player.middleSwing = Math.max(0, player.middleSwing - dt * 4.2);
+          player.middleSplash = Math.max(0, player.middleSplash - dt * 3.6);
+          player.middlePet = Math.max(0, player.middlePet - dt * 3.8);
+
+          let moveF = -joyVec.y;
+          let moveR = joyVec.x;
+          if (keys['KeyW'] || keys['ArrowUp']) moveF += 1;
+          if (keys['KeyS'] || keys['ArrowDown']) moveF -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) moveR += 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) moveR -= 1;
+
+          const mag = Math.hypot(moveF, moveR);
+          if (mag > 1) { moveF /= mag; moveR /= mag; }
+
+          const speed = (activeEvent && activeEvent.name === 'Speed Boost') ? 9.5 : 6.1;
+          const fwdX = Math.sin(player.yaw), fwdZ = Math.cos(player.yaw);
+          const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
+          const moveDirX = fwdX * moveF + rightX * moveR;
+          const moveDirZ = fwdZ * moveF + rightZ * moveR;
+
+          tryConsumeJumpBuffer(moveDirX, moveDirZ);
+
+          const targetVx = moveDirX * speed;
+          const targetVz = moveDirZ * speed;
+          const accel = player.onGround ? 14 : 7.5;
+          player.vx += (targetVx - player.vx) * Math.min(1, accel * dt);
+          player.vz += (targetVz - player.vz) * Math.min(1, accel * dt);
+          player.vy = Math.max(-34, player.vy - 22.5 * dt);
+
+          resolveHorizontalCollision(player.vx * dt, player.vz * dt, player.onGround || player.vy > -2);
+
+          const stepY = player.vy * dt;
+          const stepsY = Math.max(1, Math.ceil(Math.abs(stepY) / 0.25));
+          const subY = stepY / stepsY;
+          player.onGround = false;
+
+          for (let s = 0; s < stepsY; s++) {
+            const candY = player.y + subY;
+            if (subY < 0) {
+              const supportTop = getSupportSurfaceY(player.x, candY, player.z);
+              if (supportTop > -Infinity && candY <= supportTop && player.y >= supportTop - 0.55) {
+                player.y = supportTop;
+                player.vy = 0;
+                player.onGround = true;
+                tryConsumeJumpBuffer(moveDirX, moveDirZ);
+                break;
+              }
+            }
+            if (!collidesAt(player.x, candY, player.z)) {
+              player.y = candY;
+            } else {
+              if (subY < 0) {
+                const supportTop = getSupportSurfaceY(player.x, player.y, player.z);
+                if (supportTop > -Infinity) player.y = supportTop;
+                player.vy = 0;
+                player.onGround = true;
+                tryConsumeJumpBuffer(moveDirX, moveDirZ);
+              } else {
+                player.vy = Math.min(0, player.vy * 0.25);
+              }
+              break;
+            }
+          }
+
+          if (collidesAt(player.x, player.y, player.z)) {
+            let lifted = false;
+            for (let lift = 1; lift <= 6; lift++) {
+              if (!collidesAt(player.x, player.y + lift * 0.5, player.z)) {
+                player.y += lift * 0.5;
+                player.vy = 0;
+                player.onGround = true;
+                lifted = true;
+                break;
+              }
+            }
+            if (!lifted) respawnPlayer();
+          }
+
+          if (mag > 0.08 && player.onGround) {
+            player.walkPhase += dt * 9.5;
+          }
+
+          if (activeEvent) {
+            eventTimer -= dt;
+            if (activeEvent.kind === 'survival' && isSurvivalMode()) {
+              hazardTick += dt;
+              if (hazardTick >= 2.6) {
+                hazardTick = 0;
+                if (activeEvent.name === 'Acid Rain' && hasOverheadShelter(player.x, player.y, player.z)) {
+                  showToast('Sheltered from Acid Rain!');
+                } else if (activeEvent.name === 'Meteor Strike') {
+                  damagePlayer(10, 'Meteor Strike! Jump & strafe!');
+                }
+              }
+            }
+            if (eventTimer <= 0) {
+              endActiveEvent(true);
+            }
+          } else if (settings.autoEvents) {
+            autoEventCooldown -= dt;
+            if (autoEventCooldown <= 0) {
+              autoEventCooldown = 28;
+              if (isSurvivalMode() && Math.random() < 0.42) triggerEvent('survival');
+              else triggerEvent('fun');
+            }
+          }
+        } else {
+          player.respawnTimer -= dt;
+          deathCountdown.textContent = 'Respawning at start in ' + Math.max(0, Math.ceil(player.respawnTimer)) + 's...';
+          if (player.respawnTimer <= 0) respawnPlayer();
+        }
+
+        chunkSyncAccum += dt;
+        if (chunkSyncAccum >= 0.45) {
+          chunkSyncAccum = 0;
+          syncChunksAroundPlayer();
+        }
+
+        entitySyncAccum += dt;
+        if (entitySyncAccum >= 1.5) {
+          entitySyncAccum = 0;
+          populateEntities();
+        }
+
+        // Update entities (Horror Swarm only active during horror_swarm event)
+        for (let i = entities.length - 1; i >= 0; i--) {
+          const e = entities[i];
+          if (e.kind === 'horror' && (!isHorrorSwarmEventActive() || !isSurvivalMode())) {
+            entities.splice(i, 1);
+            continue;
+          }
+          e.phase += dt * (e.kind === 'chicken' ? 7.5 : 4.5);
+          e.attackCooldown = Math.max(0, e.attackCooldown - dt);
+
+          if (e.kind === 'horror') {
+            const dx = player.x - e.x;
+            const dz = player.z - e.z;
+            const dist = Math.hypot(dx, dz) || 1;
+            const targetYaw = Math.atan2(dx, dz);
+            e.yaw = targetYaw;
+
+            if (e.windupTimer > 0) {
+              e.windupTimer -= dt;
+              if (e.windupTimer <= 0) {
+                e.lungeTimer = 0.55;
+                playSfx(190, 0.14, 'sawtooth', 0.06);
+              }
+            } else if (e.lungeTimer > 0) {
+              e.lungeTimer -= dt;
+              const lungeSpd = 5.4;
+              e.x += (dx / dist) * lungeSpd * dt;
+              e.z += (dz / dist) * lungeSpd * dt;
+              if (isSurvivalMode() && !player.dead && dist < 1.85 && e.attackCooldown <= 0) {
+                e.attackCooldown = 2.4;
+                damagePlayer(10, 'Horror lunge! Knocked back', dx / dist, dz / dist);
+              }
+            } else {
+              if (dist < 16) {
+                const stalkSpd = 2.15;
+                e.x += (dx / dist) * stalkSpd * dt;
+                e.z += (dz / dist) * stalkSpd * dt;
+                if (dist < 4.2 && e.attackCooldown <= 0) {
+                  e.windupTimer = 0.65;
+                }
+              } else {
+                e.aiTimer -= dt;
+                if (e.aiTimer <= 0) {
+                  e.aiTimer = 1.6 + Math.random() * 2.0;
+                  e.yaw += (Math.random() - 0.5) * 2.0;
+                }
+                e.x += Math.sin(e.yaw) * 1.1 * dt;
+                e.z += Math.cos(e.yaw) * 1.1 * dt;
+              }
+            }
+          } else {
+            e.aiTimer -= dt;
+            if (e.aiTimer <= 0) {
+              e.aiTimer = 1.4 + Math.random() * 2.5;
+              e.yaw += (Math.random() - 0.5) * 2.2;
+              if (e.kind === 'bot' && Math.random() < 0.35) {
+                const lines = ['Nice sky!', 'Found snow peaks!', 'Petting mobs!', 'GG!'];
+                e.chat = lines[Math.floor(Math.random() * lines.length)];
+                e.chatTimer = 3.2;
+              }
+            }
+            if (e.chatTimer > 0) e.chatTimer -= dt;
+            const spd = e.kind === 'chicken' ? 1.85 : 1.25;
+            e.x += Math.sin(e.yaw) * spd * dt;
+            e.z += Math.cos(e.yaw) * spd * dt;
+          }
+
+          e.y = terrainHeight(e.x, e.z) + 0.5;
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          p.vy -= 12 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.z += p.vz * dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Sky & Sun
+        const sky = SKY_PRESETS[settings.sky] || SKY_PRESETS.DAY;
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, sky.top);
+        grad.addColorStop(1, sky.bot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const sunX = canvas.width * 0.72;
+        const sunY = canvas.height * 0.22;
+        const sunSize = Math.max(18, Math.min(canvas.width, canvas.height) * 0.065);
+        ctx.fillStyle = sky.sun;
+        ctx.fillRect(sunX - sunSize * 0.5, sunY - sunSize * 0.5, sunSize, sunSize);
+
+        // Precompute camera trig once per frame
+        const camX = player.x;
+        const camY = player.y + EYE_HEIGHT;
+        const camZ = player.z;
+        const cosY = Math.cos(player.yaw), sinY = Math.sin(player.yaw);
+        const cosP = Math.cos(player.pitch), sinP = Math.sin(player.pitch);
+
+        const fovNorm = Math.max(55, Math.min(110, Number(settings.fov) || 74));
+        const fovRatio = fovNorm / 74;
+        const fovRad = (fovNorm * Math.PI) / 180;
+        const focal = (canvas.height * 0.5) / Math.tan(fovRad * 0.5);
+        const halfW = canvas.width * 0.5;
+        const halfH = canvas.height * 0.5;
+
+        // Sort chunks NEAREST-FIRST
+        const rd = Math.max(2, Math.min(8, Number(settings.renderDist) || 4));
+        const pcx = Math.floor(camX / CHUNK_SIZE);
+        const pcz = Math.floor(camZ / CHUNK_SIZE);
+        const orderedChunks = [];
+        for (const ch of chunks.values()) {
+          const dcx = ch.cx - pcx;
+          const ddz = ch.cz - pcz;
+          const dSq = dcx * dcx + ddz * ddz;
+          if (dSq <= rd * rd + 2) {
+            if (ch.dirty || !ch.mesh) buildChunkMesh(ch);
+            orderedChunks.push({ ch, dSq });
+          }
+        }
+        orderedChunks.sort((a, b) => a.dSq - b.dSq);
+
+        queue.length = 0;
+        tagQueue.length = 0;
+        const maxQueue = QUALITY_QUEUE_CAP[settings.quality] || 2200;
+        const drawEdges = settings.quality === 'high' || settings.quality === 'ultra';
+
+        for (let c = 0; c < orderedChunks.length; c++) {
+          if (queue.length >= maxQueue) break;
+          const { ch, dSq } = orderedChunks[c];
+          const mesh = ch.mesh;
+          if (!mesh) continue;
+          const stride = dSq > 18 ? 3 : (dSq > 8 ? 2 : 1);
+
+          for (let f = 0; f < mesh.length; f += stride) {
+            if (queue.length >= maxQueue) break;
+            const face = mesh[f];
+            const v = face.v;
+            let sumZ = 0;
+            const pts = new Array(4);
+            for (let k = 0; k < 4; k++) {
+              const dx = v[k][0] - camX;
+              const dy = v[k][1] - camY;
+              const dz = v[k][2] - camZ;
+              const rx = dx * cosY - dz * sinY;
+              const rz0 = dx * sinY + dz * cosY;
+              const ry = dy * cosP - rz0 * sinP;
+              const rz = dy * sinP + rz0 * cosP;
+              pts[k] = { x: rx, y: ry, z: rz };
+              sumZ += rz;
+            }
+            const avgZ = sumZ * 0.25;
+            if (avgZ > 0.12) {
+              queue.push({ kind: 'poly', pts, avgZ, r: face.r, g: face.g, b: face.b, edge: face.edge });
+            }
+          }
+        }
+
+        // Queue true world-space 3D OBB entities into the shared depth-sorted queue
+        let entityPrismsQueued = 0;
+        const maxEntityPrisms = settings.quality === 'low' ? 96 : (settings.quality === 'medium' ? 168 : 280);
+        const entityViewDist = Math.max(44, rd * CHUNK_SIZE + 14);
+        const entityViewDistSq = entityViewDist * entityViewDist;
+        const lodNearDist = 26;
+        const lodFarDist = Math.max(36, entityViewDist * 0.85);
+
+        for (let i = 0; i < entities.length && entityPrismsQueued < maxEntityPrisms; i++) {
+          const e = entities[i];
+          if (e.kind === 'horror' && (!isHorrorSwarmEventActive() || !isSurvivalMode())) continue;
+          const dxWorld = e.x - camX;
+          const dzWorld = e.z - camZ;
+          const dist = Math.hypot(dxWorld, dzWorld);
+          const distSq = dxWorld * dxWorld + dzWorld * dzWorld;
+          if (distSq > entityViewDistSq) continue;
+
+          // Keep strict line-of-sight occlusion near/mid-range; allow gentle horizon LOD at far range
+          const isFarHorizon = dist > lodFarDist;
+          if (!isFarHorizon && !hasLineOfSight(e.x, e.y + 1.0, e.z)) continue;
+
+          const bob = Math.abs(Math.sin(e.phase)) * 0.14;
+          const swing = Math.sin(e.phase) * 0.45;
+
+          // Soft distance fade factor for far mobs so they blend into atmospheric fog instead of popping
+          const fadeT = dist <= lodNearDist ? 1.0 : Math.max(0.45, 1.0 - (dist - lodNearDist) / Math.max(1, entityViewDist - lodNearDist));
+          const shadeRgb = (rgb) => [
+            Math.round(rgb[0] * fadeT + 96 * (1 - fadeT) * 0.35),
+            Math.round(rgb[1] * fadeT + 148 * (1 - fadeT) * 0.35),
+            Math.round(rgb[2] * fadeT + 220 * (1 - fadeT) * 0.35)
+          ];
+
+          const addPart = (lx, ly, lz, sx, sy, sz, pitch, roll, rgb) => {
+            pushWorldObbPart(
+              e.x, e.y, e.z, e.yaw,
+              lx, ly, lz, sx, sy, sz,
+              pitch, roll, shadeRgb(rgb), null,
+              camX, camY, camZ, cosY, sinY, cosP, sinP
+            );
+            entityPrismsQueued++;
+          };
+
+          if (isFarHorizon) {
+            // Compact 2-part horizon LOD silhouette so distant mobs stay readable and persistent
+            if (e.kind === 'chicken') {
+              addPart(0, 0.46 + bob * 0.3, 0, 0.50, 0.46, 0.58, 0, 0, [248, 246, 240]);
+              addPart(0, 0.80 + bob * 0.3, 0.22, 0.32, 0.34, 0.32, 0, 0, [249, 115, 22]);
+            } else if (e.kind === 'horror') {
+              addPart(0, 0.92 + bob, 0, 0.96, 1.08, 0.86, 0, 0, [48, 24, 38]);
+              addPart(0, 1.56 + bob, 0, 0.34, 0.54, 0.34, 0, 0, [239, 68, 68]);
+            } else if (e.kind === 'dancer') {
+              addPart(0, 0.95 + bob, 0, 0.62, 0.78, 0.38, 0, 0, [37, 99, 235]);
+              addPart(0, 1.66 + bob, 0, 0.56, 0.48, 0.56, 0, 0, [236, 72, 153]);
+            } else if (e.kind === 'pig') {
+              addPart(0, 0.62 + bob * 0.2, 0, 0.74, 0.62, 1.02, 0, 0, [244, 155, 174]);
+              addPart(0, 0.70 + bob * 0.2, 0.56, 0.52, 0.46, 0.42, 0, 0, [219, 112, 147]);
+            } else if (e.kind === 'bot') {
+              addPart(0, 0.92 + bob * 0.25, 0, 0.60, 0.84, 0.36, 0, 0, [56, 189, 248]);
+              addPart(0, 1.56 + bob * 0.25, 0, 0.50, 0.50, 0.50, 0, 0, [14, 165, 233]);
+            } else {
+              addPart(0, 0.74 + bob * 0.2, 0, 0.84, 0.74, 1.22, 0, 0, [241, 245, 249]);
+              addPart(0, 0.88 + bob * 0.2, 0.66, 0.54, 0.52, 0.48, 0, 0, [203, 213, 225]);
+            }
+          } else if (e.kind === 'chicken') {
+            addPart(0, 0.90 + bob * 0.35, 0, 0.56, 0.72, 0.32, 0, 0, [56, 189, 248]);
+            addPart(0, 1.52 + bob * 0.35, 0, 0.48, 0.48, 0.48, 0, 0, [236, 189, 152]);
+            addPart(0, 1.56 + bob * 0.35, 0.25, 0.38, 0.14, 0.06, 0, 0, [14, 165, 233]);
+            addPart(0, 0.96 + bob * 0.35, -0.26, 0.40, 0.48, 0.18, 0, 0, [30, 41, 59]);
+            addPart(-0.40, 0.94 + bob * 0.35, 0, 0.18, 0.62, 0.18, swing, 0, [14, 165, 233]);
+            addPart( 0.40, 0.94 + bob * 0.35, 0, 0.18, 0.62, 0.18, -swing, 0, [14, 165, 233]);
+            addPart(-0.15, 0.36, 0, 0.20, 0.68, 0.20, -swing * 0.7, 0, [30, 41, 59]);
+            addPart( 0.15, 0.36, 0, 0.20, 0.68, 0.20, swing * 0.7, 0, [30, 41, 59]);
+          } else {
+            addPart(0, 0.72 + bob * 0.25, 0, 0.78, 0.66, 1.16, 0, 0, [241, 245, 249]);
+            addPart(0, 0.84 + bob * 0.25, 0.66, 0.52, 0.50, 0.46, 0, 0, [226, 232, 240]);
+            addPart(-0.24, 1.14 + bob * 0.25, 0.66, 0.12, 0.20, 0.12, 0, 0, [203, 213, 225]);
+            addPart( 0.24, 1.14 + bob * 0.25, 0.66, 0.12, 0.20, 0.12, 0, 0, [203, 213, 225]);
+            addPart(0, 0.40 + bob * 0.25, -0.10, 0.32, 0.16, 0.30, 0, 0, [244, 155, 174]);
+            addPart(-0.26, 0.24, 0.38, 0.18, 0.44, 0.18, swing * 0.6, 0, [30, 41, 59]);
+            addPart( 0.26, 0.24, 0.38, 0.18, 0.44, 0.18, -swing * 0.6, 0, [30, 41, 59]);
+            addPart(-0.26, 0.24, -0.38, 0.18, 0.44, 0.18, -swing * 0.6, 0, [30, 41, 59]);
+            addPart( 0.26, 0.24, -0.38, 0.18, 0.44, 0.18, swing * 0.6, 0, [30, 41, 59]);
+          }
+
+          if (settings.aiTags && e.kind === 'bot') {
+            const dx = e.x - camX, dy = e.y - camY, dz = e.z - camZ;
+            const rx = dx * cosY - dz * sinY;
+            const rz0 = dx * sinY + dz * cosY;
+            const ry = dy * cosP - rz0 * sinP;
+            const rz = dy * sinP + rz0 * cosP;
+            if (rz > 1.2) {
+              const sx = halfW + (rx * focal) / rz;
+              const sy = halfH - ((ry + 2.15) * focal) / rz;
+              tagQueue.push({ name: e.name, chat: e.chatTimer > 0 ? e.chat : '', sx, sy });
+            }
+          }
+        }
+
+        // Queue particles
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const dx = p.x - camX, dy = p.y - camY, dz = p.z - camZ;
+          const rx = dx * cosY - dz * sinY;
+          const rz0 = dx * sinY + dz * cosY;
+          const ry = dy * cosP - rz0 * sinP;
+          const rz = dy * sinP + rz0 * cosP;
+          if (rz > 0.2) {
+            queue.push({ kind: 'particle', x: rx, y: ry, z: rz, avgZ: rz, color: p.color });
+          }
+        }
+
+        // Back-to-front painter sort
+        queue.sort((a, b) => b.avgZ - a.avgZ);
+
+        for (let i = 0; i < queue.length; i++) {
+          const item = queue[i];
+          if (item.kind === 'particle') {
+            const px = halfW + (item.x * focal) / item.z;
+            const py = halfH - (item.y * focal) / item.z;
+            const sz = Math.max(3, (focal * 0.14) / item.z);
+            ctx.fillStyle = item.color;
+            ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+            continue;
+          }
+          const clipped = clipNear(item.pts, 0.12);
+          if (clipped.length < 3) continue;
+          ctx.fillStyle = `rgb(${item.r},${item.g},${item.b})`;
+          ctx.beginPath();
+          for (let j = 0; j < clipped.length; j++) {
+            const px = halfW + (clipped[j].x * focal) / clipped[j].z;
+            const py = halfH - (clipped[j].y * focal) / clipped[j].z;
+            if (j === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          if (drawEdges) {
+            ctx.strokeStyle = item.edge;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+
+        lastFacesCount = queue.length;
+
+        // =====================================================================
+        // Dedicated Foreground Pass: FOV-Coupled 3D Arms (No Backing Apron)
+        // =====================================================================
+        const armFocal = focal * Math.pow(fovRatio, 0.72);
+        const armSpreadX = 0.56 * Math.pow(fovRatio, 0.95);
+        const armAnchorY = -0.46 * Math.pow(fovRatio, 0.55);
+        const armDepthZ = 0.92 + (fovRatio - 1.0) * 0.28;
+        const armScale = Math.max(0.75, Math.min(1.45, fovRatio));
+
+        const bobX = Math.cos(player.walkPhase * 0.5) * 0.025;
+        const bobY = Math.abs(Math.sin(player.walkPhase)) * 0.035;
+        const outerBob = Math.sin(player.walkPhase) * 0.025;
+
+        const middleKick = Math.max(
+          Math.sin(player.middleSwing * Math.PI),
+          Math.sin(player.middleSplash * Math.PI) * 1.06,
+          Math.sin(player.middlePet * Math.PI) * 0.96
+        );
+
+        const renderArmPrism = (tx, ty, tz, rx, ry, rz, sx, sy, sz, baseRgb) => {
+          const hx = sx * 0.5 * armScale;
+          const hy = sy * 0.5 * armScale;
+          const hz = sz * 0.5 * armScale;
+          const verts = [
+            { x: -hx, y: -hy, z: -hz }, { x:  hx, y: -hy, z: -hz },
+            { x:  hx, y:  hy, z: -hz }, { x: -hx, y:  hy, z: -hz },
+            { x: -hx, y: -hy, z:  hz }, { x:  hx, y: -hy, z:  hz },
+            { x:  hx, y:  hy, z:  hz }, { x: -hx, y:  hy, z:  hz }
+          ].map((v) => {
+            const r = rotPoint3D(v, rx, ry, rz);
+            return { x: r.x + tx, y: r.y + ty, z: Math.max(0.54, Math.min(1.55, r.z + tz)) };
+          });
+
+          const faces = [
+            { idx: [0, 1, 2, 3], shade: 0.94 },
+            { idx: [5, 4, 7, 6], shade: 1.02 },
+            { idx: [3, 2, 6, 7], shade: 1.06 },
+            { idx: [4, 5, 1, 0], shade: 0.68 },
+            { idx: [4, 0, 3, 7], shade: 0.78 },
+            { idx: [1, 5, 6, 2], shade: 0.86 }
+          ];
+
+          const sorted = faces.map((f) => {
+            const pts = f.idx.map((i) => verts[i]);
+            return { pts, avgZ: (pts[0].z + pts[1].z + pts[2].z + pts[3].z) * 0.25, shade: f.shade };
+          });
+          sorted.sort((a, b) => b.avgZ - a.avgZ);
+
+          for (let f = 0; f < sorted.length; f++) {
+            const sf = sorted[f];
+            const clipped = clipNear(sf.pts, 0.12);
+            if (clipped.length < 3) continue;
+            const r = Math.min(255, Math.round(baseRgb[0] * sf.shade));
+            const g = Math.min(255, Math.round(baseRgb[1] * sf.shade));
+            const b = Math.min(255, Math.round(baseRgb[2] * sf.shade));
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.beginPath();
+            for (let j = 0; j < clipped.length; j++) {
+              const px = halfW + (clipped[j].x * armFocal) / clipped[j].z;
+              const py = halfH - (clipped[j].y * armFocal) / clipped[j].z;
+              if (j === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        };
+
+        // Arm 1: Left (navy cuff) — calm walk bob only
+        renderArmPrism(-armSpreadX + bobX, armAnchorY - bobY + outerBob, armDepthZ, -0.25, 0.15, 0.22, 0.16, 0.16, 0.68, [230, 184, 148]);
+        renderArmPrism(-(armSpreadX + 0.02) + bobX, armAnchorY - 0.08 - bobY + outerBob, armDepthZ - 0.2, -0.25, 0.15, 0.22, 0.17, 0.17, 0.22, [30, 41, 59]);
+
+        // Arm 2 (3rd arm): Center/Middle (magenta wristband) — ONLY arm that animates for BREAK, SPLASH, and PET
+        renderArmPrism(0.0, armAnchorY - 0.02 - bobY + middleKick * 0.20, armDepthZ - 0.04 + middleKick * 0.36, -0.18 + middleKick * 0.62, 0.0, 0.0, 0.14, 0.14, 0.72, [230, 184, 148]);
+        renderArmPrism(0.0, armAnchorY - 0.06 - bobY + middleKick * 0.18, armDepthZ - 0.20 + middleKick * 0.32, -0.18 + middleKick * 0.62, 0.0, 0.0, 0.15, 0.15, 0.14, [219, 39, 119]);
+
+        // Arm 3: Right (navy cuff) — calm walk bob only
+        renderArmPrism(armSpreadX - bobX, armAnchorY - bobY - outerBob, armDepthZ, -0.25, -0.15, -0.22, 0.16, 0.16, 0.68, [230, 184, 148]);
+        renderArmPrism((armSpreadX + 0.02) - bobX, armAnchorY - 0.08 - bobY - outerBob, armDepthZ - 0.2, -0.25, -0.15, -0.22, 0.17, 0.17, 0.22, [30, 41, 59]);
+
+        // Floating AI name tags & chat bubbles
+        ctx.textAlign = 'center';
+        ctx.font = '700 12px Inter, sans-serif';
+        for (let i = 0; i < tagQueue.length; i++) {
+          const t = tagQueue[i];
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.fillRect(t.sx - 34, t.sy - 18, 68, 20);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(t.name, t.sx, t.sy - 4);
+          if (t.chat) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+            ctx.fillRect(t.sx - 48, t.sy - 40, 96, 18);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(t.chat, t.sx, t.sy - 27);
+          }
+        }
+
+        // FPS & face count telemetry
+        fpsAccum += dt;
+        fpsFrames++;
+        if (fpsAccum >= 0.6) {
+          const fps = Math.round(fpsFrames / fpsAccum);
+          document.getElementById('statFps').textContent = 'FPS: ' + fps;
+          document.getElementById('statFaces').textContent = 'Faces: ' + lastFacesCount;
+          fpsAccum = 0;
+          fpsFrames = 0;
+        }
       }
 
-      renderThreeArms(ctx, w, h, settings.armsMode === '2d');
-
-      uiAcc += dt;
-      if (uiAcc >= 0.25) {
-        uiAcc = 0;
-        fpsEl.textContent = `FPS: ${Math.round(fpsSmooth)}`;
-        scaleEl.textContent = `Scale: ${effScale.toFixed(2)}x`;
-        facesEl.textContent = `Faces: ${drawCount}`;
+      function loop(now) {
+        try {
+          renderFrame(now);
+          errorBanner.style.display = 'none';
+        } catch (err) {
+          reportFatalError(err);
+        }
+        requestAnimationFrame(loop);
       }
-    }
 
-    function loop(now) {
+      // Initial world setup & immediate first-frame render
       try {
-        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
-        lastTime = now;
-        physAcc += dt; mobAcc += dt;
-        while (physAcc >= CONFIG.FIXED_DT) { stepPhysics(CONFIG.FIXED_DT); physAcc -= CONFIG.FIXED_DT; }
-        if (mobAcc >= CONFIG.MOB_AI_DT) { stepMobAI(Math.min(0.1, mobAcc)); mobAcc = 0; }
-        renderFrame(dt);
+        syncMenuUI();
+        syncChunksAroundPlayer();
+        respawnPlayer();
+        populateEntities();
+        startMusicLoop();
+        renderFrame(performance.now());
       } catch (err) {
-        showToast(err && err.message ? err.message : 'Frame error', true);
+        reportFatalError(err);
       }
       requestAnimationFrame(loop);
-    }
-
-    initTileTextures();
-    const initialPortrait = (window.innerWidth || 360) < (window.innerHeight || 640);
-    warmInitialWorld(initialPortrait);
-    syncFovUI(); syncDistUI(); syncSensUI(); syncQualityButtons(); syncDprButtons(); syncEmergencyUI();
-    window.addEventListener('resize', () => { syncFovUI(); syncDistUI(); syncSensUI(); });
-    renderFrame(CONFIG.FIXED_DT);
-    requestAnimationFrame(loop);
+    })();
   </script>
 </body>
 </html>
