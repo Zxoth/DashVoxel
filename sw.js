@@ -1,5 +1,5 @@
-const CACHE_NAME = 'dashvoxel-v1';
-const ASSETS_TO_CACHE = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'dashvoxel-v3';
+const ASSETS_TO_CACHE = ['./icon-192.png', './,icon-512.png', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
