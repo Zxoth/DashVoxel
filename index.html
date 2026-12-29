@@ -4,15 +4,26 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0b1220" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>DashVoxel 90 — Mobile 3D Sandbox</title>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
   <style>
+    /* Fixed CSS reset selector (* instead of -) */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
     }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -24,6 +35,7 @@
       color: #f8fafc;
       touch-action: none;
     }
+
     #gameCanvas {
       position: fixed;
       inset: 0;
@@ -47,6 +59,7 @@
       pointer-events: none;
       z-index: 30;
     }
+
     .hud-group {
       display: flex;
       align-items: center;
@@ -54,6 +67,7 @@
       pointer-events: auto;
       flex-shrink: 0;
     }
+
     .pill-btn {
       appearance: none;
       border: 1px solid rgba(255, 255, 255, 0.26);
@@ -69,11 +83,13 @@
       transition: transform 0.12s ease, background 0.15s ease;
       white-space: nowrap;
     }
+
     .pill-btn:active { transform: scale(0.95); }
     .pill-btn.active {
       background: rgba(37, 99, 235, 0.92);
       border-color: #93c5fd;
     }
+
     .icon-btn {
       width: 38px;
       height: 38px;
@@ -82,6 +98,66 @@
       align-items: center;
       justify-content: center;
       font-size: 15px;
+    }
+
+    .status-pill {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      height: 38px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      max-width: 46vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hp-track {
+      width: 54px;
+      height: 8px;
+      background: rgba(30, 41, 59, 0.95);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width 0.15s ease, background-color 0.2s ease;
+    }
+
+    /* Event Banner */
+    #eventBanner {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 10px) + 56px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      display: none;
+      z-index: 28;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #eventBanner.fun {
+      background: rgba(37, 99, 235, 0.92);
+      border: 1px solid rgba(191, 219, 254, 0.55);
+    }
+
+    #eventBanner.survival {
+      background: rgba(185, 28, 28, 0.95);
+      border: 1px solid rgba(254, 202, 202, 0.7);
     }
 
     /* Collapsible Top-Left Settings Drawer */
@@ -108,6 +184,7 @@
       transform: translate3d(-110%, 0, 0);
       transition: transform 0.18s ease, opacity 0.14s ease;
     }
+
     .settings-drawer:not(.open) {
       display: none !important;
       visibility: hidden !important;
@@ -116,6 +193,7 @@
       clip-path: inset(100%) !important;
       transform: translate3d(-110%, 0, 0) !important;
     }
+
     .settings-drawer.open {
       display: flex;
       flex-direction: column;
@@ -125,6 +203,7 @@
       transform: translate3d(0, 0, 0);
       clip-path: inset(0 0 0 0);
     }
+
     .drawer-title {
       font-size: 12px;
       font-weight: 800;
@@ -137,6 +216,7 @@
       align-items: center;
       gap: 8px;
     }
+
     .settings-drawer:not(.open) .drawer-close {
       display: none !important;
       visibility: hidden !important;
@@ -149,6 +229,7 @@
       overflow: hidden !important;
       clip-path: inset(100%) !important;
     }
+
     .drawer-close {
       appearance: none;
       border: 1px solid rgba(255, 255, 255, 0.26);
@@ -166,6 +247,7 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+
     .settings-drawer.open .drawer-close {
       display: inline-flex;
       width: 28px;
@@ -175,6 +257,7 @@
       pointer-events: auto;
       visibility: visible;
     }
+
     .perf-strip {
       display: flex;
       flex-wrap: wrap;
@@ -191,11 +274,14 @@
       color: #bae6fd;
       font-variant-numeric: tabular-nums;
     }
+
     .perf-sep { color: rgba(148, 163, 184, 0.65); }
+
     .setting-row {
       margin-bottom: 12px;
       width: 100%;
     }
+
     .setting-label {
       display: flex;
       justify-content: space-between;
@@ -206,12 +292,14 @@
       margin-bottom: 6px;
       color: #e2e8f0;
     }
+
     .seg-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       width: 100%;
     }
+
     .seg-btn {
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(30, 41, 59, 0.82);
@@ -223,11 +311,13 @@
       cursor: pointer;
       min-width: 0;
     }
+
     .seg-btn.active {
       background: #2563eb;
       border-color: #60a5fa;
       color: #ffffff;
     }
+
     .emerg-box {
       background: rgba(20, 83, 45, 0.34);
       border: 1px solid rgba(74, 222, 128, 0.38);
@@ -236,12 +326,14 @@
       margin-bottom: 12px;
       width: 100%;
     }
+
     .emerg-top {
       display: flex;
       gap: 6px;
       align-items: center;
       margin-top: 6px;
     }
+
     .emerg-btn {
       flex: 1;
       min-width: 0;
@@ -255,10 +347,12 @@
       cursor: pointer;
       white-space: nowrap;
     }
+
     .emerg-btn.active {
       background: #16a34a;
       color: #ffffff;
     }
+
     .emerg-sub {
       border: 1px solid rgba(255, 255, 255, 0.18);
       background: rgba(30, 41, 59, 0.9);
@@ -282,6 +376,7 @@
       align-items: center;
       touch-action: pan-y;
     }
+
     .knob-track {
       position: relative;
       width: 100%;
@@ -290,12 +385,14 @@
       background: rgba(148, 163, 184, 0.32);
       overflow: hidden;
     }
+
     .knob-fill {
       height: 100%;
       background: linear-gradient(90deg, #38bdf8, #3b82f6);
       border-radius: 999px;
       width: 50%;
     }
+
     .knob-thumb {
       position: absolute;
       top: 50%;
@@ -311,6 +408,7 @@
       touch-action: none;
       cursor: grab;
     }
+
     .knob-thumb:active { cursor: grabbing; transform: scale(1.08); }
 
     /* Crosshair */
@@ -329,6 +427,17 @@
       z-index: 20;
     }
 
+    /* Damage flash */
+    #damageFlash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0) 45%, rgba(220, 38, 38, 0.55) 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 18;
+      transition: opacity 0.14s ease-out;
+    }
+
     /* Joystick */
     .joystick-zone {
       position: fixed;
@@ -342,6 +451,7 @@
       z-index: 25;
       touch-action: none;
     }
+
     .joystick-knob {
       position: absolute;
       left: 50%;
@@ -368,7 +478,9 @@
       gap: 10px;
       z-index: 25;
     }
+
     .action-row { display: flex; gap: 10px; }
+
     .act-btn {
       width: 66px;
       height: 66px;
@@ -382,6 +494,7 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
       touch-action: none;
     }
+
     .act-btn:active { transform: scale(0.92); }
     .btn-break { background: linear-gradient(145deg, #ef4444, #b91c1c); }
     .btn-splash { background: linear-gradient(145deg, #facc15, #ca8a04); color: #0f172a; }
@@ -394,13 +507,13 @@
       font-size: 13px;
     }
 
-    /* Compact Error Toast */
+    /* Toast / Error Banner */
     .toast {
       position: fixed;
       top: calc(env(safe-area-inset-top, 10px) + 58px);
       right: calc(env(safe-area-inset-right, 10px) + 12px);
-      max-width: min(320px, calc(100vw - 24px));
-      background: rgba(15, 23, 42, 0.9);
+      max-width: min(340px, calc(100vw - 24px));
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 14px;
       padding: 7px 12px;
@@ -409,28 +522,39 @@
       opacity: 0;
       transition: opacity 0.2s ease;
       pointer-events: none;
-      z-index: 50;
+      z-index: 60;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .toast.show { opacity: 1; }
     .toast.error {
-      background: rgba(127, 29, 29, 0.94);
-      border-color: rgba(252, 165, 165, 0.6);
+      background: rgba(127, 29, 29, 0.95);
+      border-color: rgba(252, 165, 165, 0.7);
       white-space: normal;
     }
-  </style>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+
+    /* Death Overlay */
+    #deathOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(69, 10, 10, 0.86);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 70;
+      text-align: center;
     }
-  </script>
+
+    #deathOverlay.open { display: flex; }
+  </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+  <div id="damageFlash"></div>
   <div class="crosshair" aria-hidden="true"></div>
 
   <div class="top-hud">
@@ -438,11 +562,23 @@
       <button id="menuBtn" class="pill-btn" type="button" aria-expanded="false" aria-controls="settingsDrawer">☰ MENU</button>
       <button id="resetBtn" class="pill-btn icon-btn" type="button" title="Reset & Recenter">↻</button>
     </div>
+
+    <div class="status-pill" id="statusPill">
+      <div class="hp-track"><div id="hpFill" class="hp-fill"></div></div>
+      <span id="hpText">100</span>
+      <span>·</span>
+      <span id="scoreText">0</span>
+      <span>·</span>
+      <span id="objText">Break 5 0/5</span>
+    </div>
+
     <div class="hud-group">
       <button id="skyBtn" class="pill-btn" type="button">SKY: DAY</button>
       <button id="audioBtn" class="pill-btn icon-btn" type="button" title="Toggle Audio">♪</button>
     </div>
   </div>
+
+  <div id="eventBanner"></div>
 
   <aside id="settingsDrawer" class="settings-drawer" aria-label="Settings Menu">
     <div class="drawer-title">
@@ -453,7 +589,7 @@
     <div class="perf-strip" id="perfReadout">
       <span id="fpsLabel">FPS: 60</span>
       <span class="perf-sep">·</span>
-      <span id="scaleLabel">Scale: 0.75x</span>
+      <span id="scaleLabel">Scale: 0.78x</span>
       <span class="perf-sep">·</span>
       <span id="facesLabel">Faces: 0</span>
     </div>
@@ -464,202 +600,4 @@
         <span id="emergStatus">OFF</span>
       </div>
       <div class="emerg-top">
-        <button id="emergToggleBtn" class="emerg-btn" type="button">Emergency Opt: OFF</button>
-        <button id="emergPresetBtn" class="emerg-sub" type="button">Lag-Safe Preset</button>
-      </div>
-    </div>
-
-    <div class="setting-row">
-      <div class="setting-label"><span>Graphics Quality</span><span id="qualityVal">MED</span></div>
-      <div class="seg-row" id="qualityGroup">
-        <button class="seg-btn" data-q="low" type="button">LOW</button>
-        <button class="seg-btn active" data-q="med" type="button">MED</button>
-        <button class="seg-btn" data-q="high" type="button">HIGH</button>
-      </div>
-    </div>
-
-    <div class="setting-row">
-      <div class="setting-label"><span>DPR Cap</span><span id="dprVal">AUTO</span></div>
-      <div class="seg-row" id="dprGroup">
-        <button class="seg-btn active" data-dpr="auto" type="button">AUTO</button>
-        <button class="seg-btn" data-dpr="0.75" type="button">0.75x</button>
-        <button class="seg-btn" data-dpr="0.5" type="button">0.5x</button>
-      </div>
-    </div>
-
-    <div class="setting-row">
-      <div class="setting-label"><span>Arms Mode</span><span id="armsModeVal">3D</span></div>
-      <div class="seg-row" style="grid-template-columns: repeat(2, minmax(0, 1fr));" id="armsModeGroup">
-        <button class="seg-btn active" data-arms="3d" type="button">3D ARMS</button>
-        <button class="seg-btn" data-arms="2d" type="button">2D ARMS</button>
-      </div>
-    </div>
-
-    <div class="setting-row">
-      <div class="setting-label"><span>FOV (Knob Only)</span><span id="fovVal">105°</span></div>
-      <div class="knob-slider" id="fovSlider">
-        <div class="knob-track"><div class="knob-fill" id="fovFill"></div></div>
-        <div class="knob-thumb" id="fovThumb" role="slider" aria-label="FOV"></div>
-      </div>
-    </div>
-
-    <div class="setting-row">
-      <div class="setting-label"><span>Render Distance</span><span id="distVal">8 ch</span></div>
-      <div class="knob-slider" id="distSlider">
-        <div class="knob-track"><div class="knob-fill" id="distFill"></div></div>
-        <div class="knob-thumb" id="distThumb" role="slider" aria-label="Render Distance"></div>
-      </div>
-    </div>
-
-    <div class="setting-row" style="margin-bottom:0;">
-      <div class="setting-label"><span>Look Sensitivity</span><span id="sensVal">1.00</span></div>
-      <div class="knob-slider" id="sensSlider">
-        <div class="knob-track"><div class="knob-fill" id="sensFill"></div></div>
-        <div class="knob-thumb" id="sensThumb" role="slider" aria-label="Look Sensitivity"></div>
-      </div>
-    </div>
-  </aside>
-
-  <div id="toast" class="toast">Ready</div>
-
-  <div id="joystickZone" class="joystick-zone">
-    <div id="joystickKnob" class="joystick-knob"></div>
-  </div>
-
-  <div class="action-pad">
-    <div class="action-row">
-      <button id="breakBtn" class="act-btn btn-break" type="button">BREAK</button>
-      <button id="splashBtn" class="act-btn btn-splash" type="button">SPLASH</button>
-      <button id="petBtn" class="act-btn btn-pet" type="button">PET</button>
-    </div>
-    <button id="jumpBtn" class="act-btn btn-jump" type="button">JUMP</button>
-  </div>
-
-  <script>
-    'use strict';
-
-    // =========================================================================
-    // 1. Constants, Block Materials & Synchronous 16x16 Cached Tile Textures
-    // =========================================================================
-    const CONFIG = {
-      CHUNK_SIZE: 12,
-      WORLD_HEIGHT: 28,
-      SEA_LEVEL: 7,
-      NEAR_PLANE: 0.18,
-      EYE_HEIGHT: 1.62,
-      PLAYER_RADIUS: 0.30,
-      PLAYER_HEIGHT: 1.76,
-      GRAVITY: 26,
-      JUMP_SPEED: 9.8,
-      MOVE_SPEED: 6.7,
-      COYOTE_TIME: 0.14,
-      JUMP_BUFFER: 0.14,
-      FIXED_DT: 1 / 60,
-      MOB_AI_DT: 1 / 25,
-      DETAIL_CHUNK_RADIUS: 6,
-      MIN_FACE_AREA_PX: 2.0,
-      CHUNK_SPAWN_DUR: 0.24
-    };
-
-    const QUALITY_PRESETS = {
-      low:  { scaleCap: 0.65, maxFaces: 2400, fogMul: 1.18, texDist: 7,  mobCap: 6,  label: 'LOW'  },
-      med:  { scaleCap: 0.78, maxFaces: 3800, fogMul: 1.08, texDist: 12, mobCap: 10, label: 'MED'  },
-      high: { scaleCap: 0.90, maxFaces: 5200, fogMul: 0.98, texDist: 16, mobCap: 12, label: 'HIGH' },
-      bal:  { scaleCap: 0.70, maxFaces: 2200, fogMul: 1.18, texDist: 9,  mobCap: 6,  label: 'BAL'  }
-    };
-
-    const BLOCK = {
-      AIR: 0, BEDROCK: 1, STONE: 2, DIRT: 3, GRASS: 4, SAND: 5, SNOW: 6,
-      WOOD: 7, LEAVES: 8, SCARY_WOOD: 9, NEON: 10, PORTAL: 11, WATER: 12, GLOW_ORE: 13
-    };
-
-    const MAT_COUNT = 14;
-    const MAT_RGB = [
-      null,
-      [38, 42, 52],     // 1 bedrock
-      [136, 142, 154],  // 2 stone
-      [132, 86, 54],    // 3 dirt
-      [86, 194, 78],    // 4 grass
-      [228, 208, 150],  // 5 sand
-      [238, 246, 254],  // 6 snow
-      [124, 82, 48],    // 7 wood
-      [56, 156, 66],    // 8 leaves
-      [74, 52, 92],     // 9 scary_wood
-      [104, 255, 152],  // 10 neon
-      [198, 88, 255],   // 11 portal
-      [44, 148, 228],   // 12 water
-      [102, 246, 255]   // 13 glow_ore
-    ];
-
-    const DIR_SHADE = [1.12, 0.58, 1.02, 0.96, 0.90, 0.86];
-
-    function isFluid(id) { return id === BLOCK.WATER; }
-    function isSolid(id) { return id !== BLOCK.AIR && id !== BLOCK.WATER; }
-
-    function hash2D(x, z, seed = 90210) {
-      let h = Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(seed | 0, 1442695041);
-      h = (h ^ (h >>> 13)) | 0;
-      h = Math.imul(h, 1274126177);
-      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
-    }
-
-    function hash3D(x, y, z, seed = 90210) {
-      let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 2246822519) + Math.imul(z | 0, 668265263) + Math.imul(seed | 0, 3266489917);
-      h = (h ^ (h >>> 13)) | 0;
-      h = Math.imul(h, 1274126177);
-      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
-    }
-
-    function valueNoise2D(x, z) {
-      const ix = Math.floor(x), iz = Math.floor(z);
-      const fx = x - ix, fz = z - iz;
-      const ux = fx * fx * (3 - 2 * fx);
-      const uz = fz * fz * (3 - 2 * fz);
-      const a = hash2D(ix, iz);
-      const b = hash2D(ix + 1, iz);
-      const c = hash2D(ix, iz + 1);
-      const d = hash2D(ix + 1, iz + 1);
-      return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uz;
-    }
-
-    function fbm2D(x, z, octaves = 3) {
-      let sum = 0, amp = 0.5, freq = 1, norm = 0;
-      for (let i = 0; i < octaves; i++) {
-        sum += valueNoise2D(x * freq, z * freq) * amp;
-        norm += amp;
-        amp *= 0.5;
-        freq *= 2.05;
-      }
-      return sum / norm;
-    }
-
-    const tileCache = new Array(MAT_COUNT * 6);
-    function initTileTextures() {
-      for (let blockId = 1; blockId < MAT_COUNT; blockId++) {
-        const base = MAT_RGB[blockId];
-        for (let face = 0; face < 6; face++) {
-          const idx = blockId * 6 + face;
-          if (tileCache[idx]) continue;
-          const c = document.createElement('canvas');
-          c.width = 16;
-          c.height = 16;
-          const g = c.getContext('2d');
-          const shade = DIR_SHADE[face] || 1;
-          g.fillStyle = `rgb(${Math.min(255, Math.round(base[0] * shade))},${Math.min(255, Math.round(base[1] * shade))},${Math.min(255, Math.round(base[2] * shade))})`;
-          g.fillRect(0, 0, 16, 16);
-
-          for (let py = 0; py < 16; py++) {
-            for (let px = 0; px < 16; px++) {
-              const h = hash3D(px, py + face * 17, blockId * 19, 512);
-              let delta = (h - 0.5) * 20;
-              if (blockId === BLOCK.GRASS && face > 0 && py < 3) {
-                const s = py === 0 ? 1.0 : (py === 1 ? 0.92 : (h > 0.45 ? 0.88 : 0.65));
-                g.fillStyle = `rgb(${Math.round(86 * s)},${Math.round(194 * s)},${Math.round(78 * s)})`;
-                g.fillRect(px, py, 1, 1);
-                continue;
-              }
-              if (blockId === BLOCK.NEON && (px <= 1 || py <= 1 || px >= 14 || py >= 14)) delta += 48;
-              if (blockId === BLOCK.GLOW_ORE && h > 0.72) delta += 52;
-              const r = Math.min(255, Math.max(0, Math.round(base[0] * shade + delta)));
-              const gr = Math.min(255, Math.max(0, Math.round(base[1] * shade + delta)));
-              const b = Math.min(255, Math.max(0, Math.round(base[2] * shade + delta)));
+        <button id="emergToggleBtn" class="emerg-btn" type="button">Emergency Opt
